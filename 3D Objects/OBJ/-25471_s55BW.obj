@@ -1,0 +1,35 @@
+# VETTE! OBJS "s55BW" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib -25471_s55BW.mtl
+o s55BW
+v 0 400 -280
+v 0 400 -40
+v 0 600 -280
+v 0 600 -40
+v 0 800 -40
+v 0 800 -280
+v 0 400 280
+v 0 400 40
+v 0 600 40
+v 0 600 280
+v 0 800 280
+v 0 800 40
+v 0 -1200 0
+v 0 0 0
+v 0 1200 400
+v 0 1200 -400
+v 0 0 -400
+v 0 0 400
+usemtl c15
+l 14 13
+f 15 16 17 18
+usemtl c00
+l 1 2
+l 3 1
+l 4 3
+l 5 4
+l 6 5
+l 8 7
+l 9 8
+l 10 9
+l 11 10
+l 12 11

@@ -1,0 +1,26 @@
+# VETTE! OBJS "CityPark" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 10500_CityPark.mtl
+o CityPark
+v -250 0 250
+v 250 0 250
+v 250 0 649
+v -250 0 649
+v 250 0 -649
+v -250 0 -649
+v -250 0 -250
+v 250 0 -250
+v 500 0 125
+v 500 0 -125
+v -500 0 -125
+v -500 0 125
+v -825 0 825
+v 825 0 825
+v 825 0 -825
+v -825 0 -825
+usemtl c23
+f 4 1 2 3
+f 6 5 8 7
+usemtl c06
+f 9 12 11 10
+usemtl c12
+f 16 15 14 13

@@ -1,0 +1,44 @@
+# VETTE! OBJS "crossgua" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 6000_crossgua.mtl
+o crossgua
+v -120 420 0
+v -120 460 0
+v -160 500 0
+v -200 500 0
+v -240 460 0
+v -240 420 0
+v -200 380 0
+v -160 380 0
+v -160 360 0
+v -160 320 0
+v -120 300 0
+v -120 340 0
+v 40 380 0
+v -60 280 0
+v -40 400 0
+v -40 460 0
+v -60 380 0
+v -60 0 0
+v -60 240 0
+v -20 0 0
+v 0 180 0
+v -60 320 0
+v 60 320 0
+v 120 240 0
+v 100 220 0
+v 20 0 0
+v 60 240 0
+v 60 0 0
+v 80 380 0
+v 40 460 0
+v 40 400 0
+usemtl c01
+f 27 28 26 21 20 18 19
+usemtl c03
+f 17 29 24 25 23 27 19 22 11 10 9 12
+usemtl c06
+f 30 31 15 16
+usemtl c14
+f 14 13 29 19
+usemtl c12
+f 8 7 6 5 4 3 2 1

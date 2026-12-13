@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VETTE! City Viewer</title>
+<style>
+  :root { --bg: #f4f3ef; --panel: rgba(252,252,251,.94); --ink: #1a1a19; --muted: #5f5e5a; --line: #dcdad3; --accent: #2a78d6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1a1a19; --panel: rgba(34,34,32,.94); --ink: #f0efec; --muted: #b5b3ab; --line: #3a3a37; --accent: #3987e5; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; }
+  #panel { position: fixed; top: 12px; left: 12px; width: 260px; max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .row { margin: 8px 0; }
+  .row > label.t { display: block; font-weight: 600; margin-bottom: 4px; }
+  .seg { display: flex; gap: 4px; }
+  .seg button { flex: 1; padding: 5px 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px; cursor: pointer; font: inherit; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  select { width: 100%; padding: 4px; font: inherit; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
+  .cars { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-items: center; margin-top: 6px; color: var(--muted); font-size: 12px; }
+  input#driver { width: 100%; box-sizing: border-box; padding: 4px; font: inherit; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
+  #dash { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(768px, 100vw); image-rendering: pixelated; display: none; pointer-events: none; }
+  #result { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; background: rgba(0,0,0,.7); cursor: pointer; }
+  #excuse { position: fixed; inset: 0; z-index: 9; display: none; place-items: center; pointer-events: none; }
+  #excuse canvas { width: min(519px, 92vw); image-rendering: pixelated; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+  #result canvas { width: min(768px, 96vw); image-rendering: pixelated; }
+  .keys { color: var(--muted); font-size: 12px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 11px; }
+  #stats { color: var(--muted); font-size: 11px; margin-top: 6px; }
+  #navmap { position: fixed; right: 12px; bottom: 12px; width: 320px; height: 256px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,.2); }
+  #navmap img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+  #navdot { position: absolute; width: 8px; height: 8px; margin: -1px 0 0 -1px; background: #e34948; border: 1px solid #fff; display: none; }
+  @media (max-width: 700px) { #navmap { width: 160px; height: 128px; } }
+  #err { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 16px; }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<canvas id="dash" width="512" height="146"></canvas>
+<div id="excuse"><canvas id="excuseC" width="346" height="161"></canvas></div>
+<div id="result" title="Click to continue"><canvas id="resultC" width="512" height="342"></canvas></div>
+<div id="panel">
+  <h1>VETTE! city viewer</h1>
+  <div class="sub">Rebuilt from MAPS + QUAD + OBJS in VETTE!.Data</div>
+  <div class="row"><label class="t">Map</label>
+    <div class="seg"><button data-layer="city" class="on">Streets</button><button data-layer="freeway">Freeway</button></div></div>
+  <div class="row"><label class="t">View</label>
+    <div class="seg"><button data-view="2d">2D map</button><button data-view="3d" class="on">3D</button></div></div>
+  <div class="row" id="cameraRow"><label class="t">Camera</label>
+    <div class="seg"><button data-mode="top">Top</button><button data-mode="orbit" class="on">Orbit</button><button data-mode="drive">Drive</button></div></div>
+  <div class="row"><label class="t">Zoom</label>
+    <div class="seg"><button id="zin" title="Zoom in (+)">+ In</button><button id="zout" title="Zoom out (−)">− Out</button><button id="zfit" title="Show the whole map (0)">Fit</button></div></div>
+  <div class="row"><label class="t" for="course">Course route</label>
+    <select id="course"><option value="">None</option></select>
+    <div class="seg" style="margin-top:6px"><button id="simPlay" title="Drive the selected course (space)">▶ Drive course</button><button id="simStop" title="Stop">■ Stop</button><button id="simRace" title="Drive yourself from the player's start while the opponent runs the course">🏁 Race</button>
+      <select id="simSpeed" title="Speed" style="width:auto"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+    <div class="cars"><span>You</span><select id="pCar" title="Your car (PERF 100-400)"></select>
+      <span>Opponent</span><select id="oCar" title="Opponent car (PERF 500-800)"></select>
+      <span>Name</span><input id="driver" maxlength="15" value="Driver" title="Your name in the high-score table">
+      <span>View</span><select id="carView" title="The game's views: F1 left window, F2 front, F3 right window, F4 chase"><option value="front">Front (F2)</option><option value="left">Left window (F1)</option><option value="right">Right window (F3)</option><option value="chase">Chase (F4)</option></select>
+      <span>Tour</span><select id="tour" title="Tour mode: jump to a sight (no finish lines)"><option value="">Off</option></select>
+      <span>Level</span><select id="diff" title="Difficulty: the opponent's speed scale"><option value="0">Easy (¾ speed)</option><option value="1">Medium (⅞ speed)</option><option value="2" selected>Hard (full speed)</option></select></div>
+    <div id="simStatus" class="sub" style="margin:4px 0 0"></div></div>
+  <div id="routeLegend" class="sub" style="margin:4px 0 0"></div>
+  <div class="row"><label class="t"><input type="checkbox" id="names" checked> Street names</label>
+    <div id="addr" class="sub" style="margin:2px 0 0"></div></div>
+  <div class="row"><label class="t"><input type="checkbox" id="zones"> Trigger zones</label>
+    <div id="zoneLegend" class="sub" style="margin:2px 0 0"></div></div>
+  <div class="row"><label class="t"><input type="checkbox" id="navOn" checked> Dash map</label></div>
+  <div class="row"><label class="t"><input type="checkbox" id="sound"> Engine sound</label></div>
+  <div class="row"><label class="t"><input type="checkbox" id="dashOn" checked> Dashboard</label></div>
+  <div class="row"><label class="t"><input type="checkbox" id="traffic" checked> Freeway traffic</label>
+    <div id="trafficInfo" class="sub" style="margin:2px 0 0"></div></div>
+  <div class="row"><label class="t"><input type="checkbox" id="portals" checked> Portals</label>
+    <div id="portalLegend" class="sub" style="margin:2px 0 0"></div></div>
+  <div class="keys" id="keys"></div>
+  <div id="stats"></div>
+</div>
+<div id="navmap" title="The game's in-dash map (PICT 25346); the dot is placed with MAPS 4444 / 4445 like the game does">
+  <img src="navmap.png" alt="In-dash map"><div id="navdot"></div></div>
+<div id="err"><div><b>The viewer could not start.</b><br>It needs <code>vette_data.js</code> next to this page and network access to load three.js from unpkg.com.</div></div>
+
+<script src="vette_data.js"></script>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const D = window.VETTE_DATA;
+if (!D) { document.getElementById('err').style.display = 'grid'; throw new Error('no data'); }
+const pal = D.palette.map(h => new THREE.Color(h));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.getElementById('view').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#78b5ff');   // the game's sky: device colour 4 (CODE 7 +0xF8)
+scene.fog = new THREE.Fog('#78b5ff', 90000, 320000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(-0.5, 1, 0.3); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(55, 1, 10, 400000);
+const W = 52 * 2048, H = 46 * 2048, centre = new THREE.Vector3(W / 2, 0, -H / 2);
+// 2D map: orthographic camera looking straight down, north up (no perspective, buildings show as footprints)
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 10, 400000);
+ortho.up.set(0, 0, -1); ortho.position.set(centre.x, 50000, centre.z); ortho.lookAt(centre);
+let view = '3d', cam = camera;
+
+function build(L) {
+  const g = new THREE.Group();
+  const pos = new Float32Array(L.tri), col = new Float32Array(L.tri.length);
+  L.tcol.forEach((c, i) => { for (let k = 0; k < 3; k++) pal[c].toArray(col, i * 9 + k * 3); });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true })));
+  const lp = new Float32Array(L.line), lc = new Float32Array(L.line.length);
+  L.lcol.forEach((c, i) => { pal[c].toArray(lc, i * 6); pal[c].toArray(lc, i * 6 + 3); });
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lg.setAttribute('color', new THREE.BufferAttribute(lc, 3));
+  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true })));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, H * 3), new THREE.MeshLambertMaterial({ color: '#0014d1' }));   // water: the game's ground fill over water, device colour 6
+  water.rotation.x = -Math.PI / 2; water.position.set(W / 2, -60, -H / 2); g.add(water);
+  if (L === D.layers.freeway) water.material.color.set(pal[11]);   // on the freeway the game always fills the ground grey
+  g.userData.counts = [L.tcol.length, L.lcol.length];
+  return g;
+}
+const layers = { city: build(D.layers.city), freeway: build(D.layers.freeway) };
+let current = 'city'; scene.add(layers.city);
+
+// course routes
+const sel = document.getElementById('course');
+D.courses.forEach((c, i) => sel.add(new Option(`${c.name} (CLST ${c.id})`, i)));
+let route = null;
+const routeLegend = document.getElementById('routeLegend');
+function showRoute() {   // a course has street legs (checkpoints) and freeway legs (FREE paths on MAPS 1100)
+  if (route) { scene.remove(route); route = null; }
+  routeLegend.textContent = '';
+  if (sel.value === '') return;
+  const c = D.courses[+sel.value], grid = current === 'city' ? 'street' : 'freeway';
+  route = new THREE.Group();
+  const dot = (p, color, r = 150) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 8), new THREE.MeshBasicMaterial({ color, depthTest: false }));
+    m.position.set(p[0], p[1], p[2]); m.renderOrder = 11; route.add(m); };
+  const legs = c.legs.filter(l => l.grid === grid);
+  const ribbon = (pts, color, w) => {   // flat band: WebGL lines are always 1 px wide
+    const v = [];
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0, z0] = pts[i - 1], [x1, y1, z1] = pts[i], len = Math.hypot(x1 - x0, z1 - z0) || 1;
+      const nx = -(z1 - z0) / len * w / 2, nz = (x1 - x0) / len * w / 2;
+      v.push(x0 + nx, y0, z0 + nz, x0 - nx, y0, z0 - nz, x1 + nx, y1, z1 + nz,
+             x1 + nx, y1, z1 + nz, x0 - nx, y0, z0 - nz, x1 - nx, y1, z1 - nz);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.9 }));
+    m.renderOrder = 10; route.add(m);
+  };
+  for (const leg of legs) {
+    ribbon(leg.pts, '#e34948', 220);
+    if (grid === 'street') leg.pts.forEach(p => dot(p, '#e34948', 200));
+    dot(leg.pts[0], '#2a78d6', 380); dot(leg.pts[leg.pts.length - 1], '#6250d6', 380);
+  }
+  const all = c.legs.flatMap(l => l.pts);
+  if (c.legs[0].grid === grid) dot(c.legs[0].pts[0], '#008300', 520);
+  const last = c.legs[c.legs.length - 1]; if (last.grid === grid) dot(last.pts[last.pts.length - 1], '#1a1a19', 520);
+  scene.add(route);
+  const other = c.legs.length - legs.length;
+  routeLegend.innerHTML = grid === 'street'
+    ? `Red: checkpoints joined in order (the player chooses the streets). Green start, black finish, blue/violet: leg start/end.${other ? ` ${other} freeway leg(s) are on the Freeway map.` : ''}`
+    : (legs.length ? 'Red: the path traced by the course\'s FREE steering scripts. Blue: freeway entry, violet: exit.' : 'This course has no freeway leg.');
+}
+sel.onchange = showRoute;
+
+// portals: trigger rectangles (on this map) and where they send the car (this map or the other one)
+const portalBox = document.getElementById('portals'), portalLegend = document.getElementById('portalLegend');
+let portalGroup = null, labels = [], streetLabels = [];
+function sizeLabels() {   // keep labels about the same size on screen in 2D and 3D
+  const sz = sp => view === '2d' ? (ortho.top - ortho.bottom) / ortho.zoom : camera.position.distanceTo(sp.position) * 1.4;
+  for (const sp of labels) { const h = sz(sp) * 0.025; sp.scale.set(sp.userData.aspect * h, h, 1); }
+  for (const sp of streetLabels) {   // street names only when zoomed in far enough to read them
+    const span = sz(sp); sp.visible = span < 30000; const h = span * 0.02; sp.scale.set(sp.userData.aspect * h, h, 1);
+  }
+}
+function label(text, color, list = labels, weight = 'bold') {   // camera-facing text sprite, constant size on screen
+  const c = document.createElement('canvas'), g = c.getContext('2d'), font = `${weight} 40px -apple-system, Helvetica, Arial, sans-serif`;
+  g.font = font; c.width = Math.ceil(g.measureText(text).width) + 24; c.height = 64;
+  g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = '#ffffff';
+  g.strokeText(text, c.width / 2, 32); g.fillStyle = color; g.fillText(text, c.width / 2, 32);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  sp.userData.aspect = c.width / 64; sp.renderOrder = 13; list.push(sp); return sp;
+}
+
+// street names (STRT + MAPS 3333 + class byte) and the address under the car
+const S = D.streets, title = n => n.replace(/\b\w/g, ch => ch.toUpperCase()).replace(/\bGg\b/, 'GG');
+const namesBox = document.getElementById('names'), addrEl = document.getElementById('addr');
+let nameGroup = null;
+function showNames() {
+  if (nameGroup) { scene.remove(nameGroup); nameGroup = null; }
+  streetLabels = [];
+  if (!namesBox.checked) return;
+  nameGroup = new THREE.Group();
+  for (const [name, x, y, z, key] of S.labels[current === 'city' ? 'street' : 'freeway']) {
+    const t = label(title(name), key === 'fw' ? '#6250d6' : key === 'through' ? '#b04f00' : '#1a1a19', streetLabels, '600');
+    t.position.set(x, y, z); nameGroup.add(t);
+  }
+  scene.add(nameGroup);
+}
+namesBox.onchange = showNames;
+function address(x, zw, yaw, grid) {   // street and cross street the way the dashboard picks them
+  const col = Math.floor(x / 2048), row = Math.floor(-zw / 2048);
+  if (col < 0 || col > 51 || row < 0 || row > 45) return '';
+  const cell = (c, r) => S.cells[Math.max(0, Math.min(45, r)) * 52 + Math.max(0, Math.min(51, c))];
+  const nm = i => i ? title(S.names[i - 1]) : null;
+  if (grid === 'freeway') { const f = nm(cell(col, row)[3]); return f ? `On ${f}` : ''; }
+  const here = cell(col, row), through = nm(here[2]);
+  const ns = nm((x % 2048 > 1024 ? cell(col + 1, row) : here)[0]);       // north-south street on the nearer west edge
+  const ew = nm(((-zw) % 2048 < 1024 ? cell(col, row - 1) : here)[1]);    // east-west street on the nearer north edge
+  const northSouth = Math.abs(Math.cos(yaw)) > Math.abs(Math.sin(yaw));
+  const on = through || (northSouth ? ns : ew), cross = northSouth ? ew : ns;
+  return on ? `On ${on}${cross && cross !== on ? ` near ${cross}` : ''}` : (cross ? `Near ${cross}` : '');
+}
+
+// trigger zones that do not move the car: finish lines, water, obstacles, walls
+const ZONE_COLORS = { finish: '#1a1a19', water: '#2a78d6', repair: '#e34948', wall: '#eda100', bridge: '#e87ba4', grass: '#008300' };
+const ZONE_TEXT = { finish: 'finish line', water: 'into the bay', crash: 'obstacle', wall: 'guard rail / wall', bridge: 'Bay Bridge: camera kept low', grass: 'grass: half traction' };
+const zonesBox = document.getElementById('zones'), zoneLegend = document.getElementById('zoneLegend');
+let zoneGroup = null;
+function showZones() {
+  if (zoneGroup) { scene.remove(zoneGroup); zoneGroup = null; }
+  zoneLegend.textContent = '';
+  if (!zonesBox.checked) return;
+  const grid = current === 'city' ? 'street' : 'freeway', count = {};
+  zoneGroup = new THREE.Group();
+  for (const z of D.zones) {
+    if (z.grid !== grid) continue;
+    const [x0, z0, x1, z1] = z.rect;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(x1 - x0), Math.abs(z1 - z0)),
+      new THREE.MeshBasicMaterial({ color: ZONE_COLORS[z.kind], transparent: true, opacity: z.kind === 'finish' ? 0.85 : 0.45, side: THREE.DoubleSide, depthTest: false }));
+    m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, z.alt, (z0 + z1) / 2); m.renderOrder = 11; zoneGroup.add(m);
+    count[z.kind] = (count[z.kind] || 0) + 1;
+  }
+  scene.add(zoneGroup);
+  zoneLegend.innerHTML = Object.keys(ZONE_COLORS).filter(k => count[k])
+    .map(k => `<span style="color:${ZONE_COLORS[k]}">■</span> ${ZONE_TEXT[k]} (${count[k]})`).join(' · ');
+}
+zonesBox.onchange = showZones;
+function showPortals() {
+  if (portalGroup) { scene.remove(portalGroup); portalGroup = null; }
+  labels = [];
+  portalLegend.textContent = '';
+  if (!portalBox.checked) return;
+  const grid = current === 'city' ? 'street' : 'freeway', other = grid === 'street' ? 'Freeway' : 'Streets';
+  portalGroup = new THREE.Group();
+  const flat = (geo, color, opacity) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthTest: false }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = 12; return m; };
+  let out = 0, inMap = 0, arrive = 0; const seen = new Set();
+  for (const p of D.portals) {
+    const cross = p.to_grid !== p.grid, color = cross ? '#1baf7a' : '#6250d6';
+    if (p.grid === grid) {   // trigger rectangle
+      const [x0, z0, x1, z1] = p.rect, w = Math.abs(x1 - x0), h = Math.abs(z1 - z0);
+      const m = flat(new THREE.PlaneGeometry(w, h), color, 0.55); m.position.set((x0 + x1) / 2, p.alt, (z0 + z1) / 2); portalGroup.add(m);
+      const t = label(`P${p.id}${cross ? (grid === 'street' ? '↗' : '↘') : '→'}`, color); t.position.set((x0 + x1) / 2, p.alt + 200, (z0 + z1) / 2); portalGroup.add(t);
+      cross ? out++ : inMap++;
+    }
+    if (p.to_grid === grid && !seen.has(p.id)) {   // destination
+      seen.add(p.id);
+      const r = flat(new THREE.RingGeometry(260, 420, 32), color, 0.9); r.position.set(p.to[0], p.to[1], p.to[2]); portalGroup.add(r);
+      const t = label(`P${p.id}`, color); t.position.set(p.to[0], p.to[1] + 200, p.to[2]); portalGroup.add(t);
+      if (cross) arrive++;
+      if (!cross) {   // same-map jump: arrow from trigger to destination
+        const [x0, z0, x1, z1] = p.rect, a = new THREE.Vector3((x0 + x1) / 2, p.alt + 60, (z0 + z1) / 2), b = new THREE.Vector3(p.to[0], p.to[1] + 60, p.to[2]);
+        const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+        const l = new THREE.Line(g, new THREE.LineDashedMaterial({ color, dashSize: 600, gapSize: 400, depthTest: false })); l.computeLineDistances(); l.renderOrder = 12; portalGroup.add(l);
+      }
+    }
+  }
+  scene.add(portalGroup);
+  portalLegend.innerHTML = `<span style="color:#1baf7a">■</span> ${out} trigger zone(s) to the ${other} map, ${arrive} arrival ring(s) from it · `
+    + `<span style="color:#6250d6">■</span> ${inMap} jump(s) within this map (Bay Bridge, freeway wrap, east link). Same number = same portal.`;
+}
+portalBox.onchange = showPortals;
+showPortals(); showNames(); showZones();
+
+// cameras
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.target.copy(centre); camera.position.set(W * 0.62, 95000, 20000); orbit.update();
+const map2d = new OrbitControls(ortho, renderer.domElement);
+map2d.target.copy(centre); map2d.enableRotate = false; map2d.screenSpacePanning = true;
+map2d.mouseButtons.LEFT = THREE.MOUSE.PAN; map2d.touches.ONE = THREE.TOUCH.PAN; map2d.minZoom = 0.5; map2d.maxZoom = 80;
+map2d.enabled = false; map2d.update();
+let mode = 'orbit';
+// the Drive camera's car: game heading in 14 bits per turn (0 north, clockwise), yaw = three.js rotation
+const car = { x: 12608, y: 0, z: -6048, heading: 0, dmg: { d12: 0, d10: 0, d08: 0, d06: 0, d04: 0, d02: 0, d00: 0, d98: 0, pull: 0 }, dead: false, crashQuiet: 0, repairUntil: 0, inRepair: false, damageFlash: 0, tour: false, driveT: 0, shiftUntil: 0, lastGear: 1, pcool: 0, wheel: 0, slide: 0, dfrac: 0, clock: 0, phys: null,
+  get yaw() { return Math.PI - this.heading * Math.PI / 8192; },
+  set yaw(v) { this.heading = (Math.round((Math.PI - v) * 8192 / Math.PI) % 16384 + 16384) % 16384; } };
+const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0); let frame = 0;
+const keys = {};
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; keys[e.key.toLowerCase()] = true; if (mode === 'drive' && e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+const help = { map: '2D map, north up · drag to pan · scroll, pinch or <kbd>+</kbd>/<kbd>−</kbd> to zoom · <kbd>0</kbd> fits the map',
+  top: 'North is up · drag to pan · scroll, pinch or <kbd>+</kbd>/<kbd>−</kbd> to zoom · <kbd>0</kbd> fits the map',
+  orbit: 'Drag to rotate · right-drag to pan · scroll or <kbd>+</kbd>/<kbd>−</kbd> to zoom · <kbd>0</kbd> fits the map', drive: '<kbd>F1</kbd>–<kbd>F4</kbd> views, <kbd>F5</kbd> panel, <kbd>F6</kbd> mirror, <kbd>F7</kbd>/<kbd>F8</kbd> chase height, <kbd>F9</kbd>/<kbd>F10</kbd> chase pitch, <kbd>⌥F4</kbd> reset · <kbd>Z</kbd>/<kbd>H</kbd> horn · if stopped by the police: <kbd>↑</kbd>/<kbd>↓</kbd> or <kbd>-</kbd>/<kbd>=</kbd> pick an excuse, <kbd>Return</kbd> · the game\'s own keys work too (<kbd>I</kbd> <kbd>M</kbd> <kbd>J</kbd> <kbd>L</kbd>, <kbd>1</kbd>–<kbd>6</kbd>, <kbd>-</kbd>/<kbd>=</kbd>) · <kbd>W</kbd>/<kbd>↑</kbd> throttle · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> turn the wheel · <kbd>Q</kbd>/<kbd>E</kbd> shift down/up (manual gearboxes) · the game\'s physics at 20 fps' };
+function fit() {   // whole map in view, keeping the current mode's angle
+  if (sim && view === '3d') { sim.chase = 40; return; }   // driving: pull the chase camera back to an overview
+  if (view === '2d') { ortho.zoom = 1; map2d.target.copy(centre); ortho.position.set(centre.x, 50000, centre.z); ortho.updateProjectionMatrix(); map2d.update(); return; }
+  const h = Math.max(H / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))), W / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect)) * 1.08;
+  orbit.target.copy(centre);
+  if (mode === 'top') camera.position.set(centre.x, h, centre.z + 0.01);
+  else camera.position.set(centre.x + h * 0.25, h * 0.75, centre.z + h * 0.65);
+  orbit.update();
+}
+function zoom(f) {   // move the camera towards / away from the point it looks at
+  if (view === '2d') { ortho.zoom = Math.min(80, Math.max(0.5, ortho.zoom / f)); ortho.updateProjectionMatrix(); map2d.update(); return; }
+  if (sim) { sim.chase = Math.min(60, Math.max(0.3, sim.chase * f)); return; }   // driving: chase distance
+  if (mode === 'drive') return;
+  const off = camera.position.clone().sub(orbit.target).multiplyScalar(f);
+  if (off.length() < 400 || off.length() > 400000) return;
+  camera.position.copy(orbit.target).add(off); orbit.update();
+}
+document.getElementById('zin').onclick = () => zoom(0.6);
+document.getElementById('zout').onclick = () => zoom(1 / 0.6);
+document.getElementById('zfit').onclick = () => fit();
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.key === '+' || e.key === '=') zoom(0.6); else if (e.key === '-' || e.key === '_') zoom(1 / 0.6); else if (e.key === '0') fit();
+});
+function setMode(m, initial) {
+  const prev = mode;
+  mode = m; orbit.enabled = m !== 'drive';
+  const top = m === 'top';   // top view: straight down, north up, left-drag pans
+  orbit.minPolarAngle = 0; orbit.maxPolarAngle = top ? 0 : Math.PI / 2 - 0.02;
+  orbit.enableRotate = !top;
+  orbit.mouseButtons.LEFT = top ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  orbit.touches.ONE = top ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  orbit.screenSpacePanning = true;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  document.getElementById('keys').innerHTML = help[m];
+  if (initial) return;
+  if (m === 'top') {
+    const d = camera.position.distanceTo(orbit.target), t = prev === 'drive' ? new THREE.Vector3(car.x, 0, car.z) : orbit.target.clone();
+    orbit.target.copy(t); camera.position.set(t.x, prev === 'drive' ? 12000 : Math.max(d, 3000), t.z + 0.01); orbit.update(); }
+  else if (m === 'orbit') {
+    if (prev === 'drive') { orbit.target.set(car.x, 0, car.z); camera.position.set(car.x + 6000, 9000, car.z + 6000); }
+    else { const d = camera.position.distanceTo(orbit.target); camera.position.set(orbit.target.x + d * 0.3, d * 0.75, orbit.target.z + d * 0.6); }
+    orbit.update(); }
+  else if (sel.value !== '') {
+    const leg = D.courses[+sel.value].legs.find(l => l.grid === (current === 'city' ? 'street' : 'freeway'));
+    if (leg) { const p = leg.pts; car.x = p[0][0]; car.z = p[0][2]; car.y = p[0][1] - 40;
+      car.yaw = Math.atan2(p[1][0] - p[0][0], p[1][2] - p[0][2]); } }
+  if (m === 'drive') resetPlayer();
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function setView(v) {
+  if (v === view) return;
+  view = v; document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  document.getElementById('cameraRow').style.display = v === '2d' ? 'none' : '';
+  if (v === '2d') {   // centre the map on what the 3D camera was looking at, at a matching scale
+    if (mode === 'drive') setMode('top');
+    const t = orbit.target, d = camera.position.distanceTo(t);
+    const visible = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    map2d.target.set(t.x, 0, t.z); ortho.position.set(t.x, 50000, t.z);
+    ortho.zoom = Math.min(80, Math.max(0.5, H * 1.08 / visible)); ortho.updateProjectionMatrix();
+    orbit.enabled = false; map2d.enabled = true; map2d.update(); cam = ortho;
+    document.getElementById('keys').innerHTML = help.map;
+  } else {            // back to 3D: look at the same spot from above
+    const t = map2d.target, d = H * 1.08 / ortho.zoom / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    orbit.target.set(t.x, 0, t.z);
+    if (mode === 'top') camera.position.set(t.x, d, t.z + 0.01);
+    else camera.position.set(t.x + d * 0.3, d * 0.75, t.z + d * 0.6);
+    map2d.enabled = false; orbit.enabled = true; orbit.update(); cam = camera;
+    document.getElementById('keys').innerHTML = help[mode];
+  }
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
+document.querySelectorAll('[data-layer]').forEach(b => b.onclick = () => {
+  scene.remove(layers[current]); current = b.dataset.layer; scene.add(layers[current]);
+  document.querySelectorAll('[data-layer]').forEach(x => x.classList.toggle('on', x === b)); stats(); showRoute(); showPortals(); showNames(); showZones();
+});
+function stats() { const [t, l] = layers[current].userData.counts;
+  document.getElementById('stats').textContent = `${t.toLocaleString()} triangles · ${l.toLocaleString()} lines`; }
+setMode('orbit', true); stats();
+window.vetteDebug = { car, setMode, camera, get traffic() { return traffic; }, get simCar() { return simCar; }, get sim() { return sim; }, frame: () => playerFrame(), keys, finish: () => playerFinished(), tstep: dt => trafficStep(dt), get police() { return police; },
+  zonesHere: () => Object.keys(ZONE_COLORS).filter(k => zoneHere(k).length).concat(D.portals.some(q => q.grid === (current === 'city' ? 'street' : 'freeway') && inRect(q.rect, car.x, car.z)) ? ['portal'] : []) };   // console access for checking views
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  const h = H * 1.08 / 2, w = Math.max(h * camera.aspect, W * 1.08 / 2);   // zoom 1 shows the whole map
+  const hh = w / camera.aspect;
+  ortho.left = -w; ortho.right = w; ortho.top = hh; ortho.bottom = -hh; ortho.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+let last = performance.now();
+// the game's in-dash map: MAPS 4444 (streets) / 4445 (freeway) give each cell's pixel on PICT 25346 (CODE 6 +0x48BC)
+const navEl = document.getElementById('navmap'), navDot = document.getElementById('navdot'), navOn = document.getElementById('navOn');
+function updateNavmap() {
+  navEl.style.display = navOn.checked ? '' : 'none';
+  if (!navOn.checked) return;
+  let x, zw;
+  if (sim && !sim.race) { x = simCar.position.x; zw = simCar.position.z; }
+  else if (mode === 'drive') { x = car.x; zw = car.z; }
+  else { const t = view === '2d' ? map2d.target : orbit.target; x = t.x; zw = t.z; }
+  const grid = current === 'city' ? 'street' : 'freeway', col = Math.floor(x / 2048), row = Math.floor(-zw / 2048);
+  const rows = grid === 'street' ? 47 : 46, i = row * 52 + col, M = D.navmap[grid];
+  if (col < 0 || col > 51 || row < 0 || row >= rows || (!M[2 * i] && !M[2 * i + 1])) { navDot.style.display = 'none'; return; }
+  const k = navEl.clientWidth / 160;   // the picture is 160 x 128 pixels; the game draws a 2 x 2 dot
+  navDot.style.display = 'block';
+  navDot.style.left = (M[2 * i] * k) + 'px'; navDot.style.top = (M[2 * i + 1] * k) + 'px';
+  navDot.style.width = navDot.style.height = Math.max(4, 2 * k) + 'px';
+}
+
+// driving physics (CODE 6 +0x3982) with the game's integer arithmetic, see Tools/vette_physics.py. The game divides
+// every per-frame rate by its measured frame rate (A5-20424, at most 20 fps), so the tables are per second.
+const P = D.physics, GAME_FPS = 20;
+const pCarSel = document.getElementById('pCar'), oCarSel = document.getElementById('oCar'), diffSel = document.getElementById('diff');
+P.player.forEach((n, i) => pCarSel.add(new Option(n, i))); P.opponent.forEach((n, i) => oCarSel.add(new Option(n, i)));
+oCarSel.value = 3;
+class PhysCar {
+  constructor(idx, player) {
+    Object.assign(this, { idx, player, n: P.gears[idx], auto: P.auto[idx], speed: 0, gear: 1, acc: 0, rpm: 0, frac: 0, shiftHint: 0 });
+  }
+  div(v) { const q = Math.floor((v + this.frac) / GAME_FPS); this.frac = v + this.frac - q * GAME_FPS; return q; }
+  calc() {   // +0x3806: rpm = accumulator / gear, never below idle
+    const idle = P.idle[this.idx];
+    if (idle >= this.acc) this.rpm = this.acc = idle;
+    else { const d = P.gdiv[this.gear]; this.rpm = d ? Math.floor(this.acc / d) : this.acc; }
+  }
+  shift() {   // +0x375C: automatic shift points; a manual gearbox only lights the hint (+48) for the player
+    if (!this.gear) return;
+    const g = this.gear;
+    for (;;) {
+      if (this.rpm > P.up[this.idx] && this.gear < this.n) { this.gear++; this.calc(); }
+      else if (this.rpm < P.down[this.idx] && this.gear !== 1) { this.gear--; this.calc(); }
+      else break;
+    }
+    this.shiftHint = 0;
+    if (this.player && !this.auto && this.gear !== g) { this.shiftHint = Math.sign(this.gear - g); this.gear = g; this.calc(); }
+  }
+  manual(dir) { const g = Math.min(this.n, Math.max(1, this.gear + dir)); if (g !== this.gear) { this.gear = g; this.calc(); } }
+  step(throttle, brake, grass) {   // one game frame
+    const i = this.idx;
+    if (brake) {
+      const bs = this.player && this.dmg ? (this.dmg.d00 + this.dmg.d98) >> 1 : 0;   // damaged brakes (+0x3994)
+      this.speed -= this.div(P.brake >> bs);
+      if (this.speed < 0) { this.speed = 0; this.rpm = this.acc = P.idle[i]; }
+      else { const r = P.ratio[i][this.gear], d = P.gdiv[this.gear];
+        this.rpm = r ? Math.floor(this.speed * 10 / r) : this.speed * 10; this.acc = d ? this.rpm * d : this.rpm; }
+      return;
+    }
+    if (throttle) {
+      let d6 = this.gear ? P.drive[i] : 33;
+      if (this.player && grass) d6 -= d6 >> 1;
+      if (this.player && this.auto) d6 -= 2;
+      if (this.player && this.dmg && this.dmg.d08) d6 >>= this.dmg.d08 + this.dmg.d02;   // engine damage (+0x3A7A)
+      const q = this.div(d6); this.acc += q; this.calc(); this.shift();
+      if (P.limit[i] <= this.rpm) { this.acc -= q; this.calc(); }   // rev limiter
+    } else {
+      if (this.acc) this.acc -= this.div(this.gear ? (this.auto ? 6 : 8) : 30);
+      this.calc(); this.shift();
+    }
+    const r = P.ratio[i][this.gear];
+    if (r) this.speed = Math.floor(this.rpm * r / 10);
+    else if (this.speed) this.speed = Math.max(0, this.speed - this.div(2));
+  }
+}
+const oppScale = (v, d) => d < 2 ? v - (v >> 3) * (2 - d) : v;   // +0xADA: easy 3/4, medium 7/8, hard full speed
+
+// course simulation: the opponent's route, leg by leg; teleports switch map like the game's portals
+// the game's own vehicle models (OBJS at their 1/20 record scale: the Corvette is about 26 x 57 units)
+const CAR_LEN = 57;
+function buildVehicle(name) {
+  const V = D.vehicles[name], pos = new Float32Array(V.tri), col = new Float32Array(V.tri.length);
+  V.tcol.forEach((c, i) => { for (let k = 0; k < 3; k++) pal[c].toArray(col, i * 9 + k * 3); });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  // transparent pass after the route band (which writes no depth), depth-tested so the model hides its own back
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, transparent: true }));
+  m.renderOrder = 14;
+  const g = new THREE.Group(); g.add(m); return g;
+}
+let simCar = buildVehicle('NuVette');   // the opponent's model is set per opponent car at the start
+let sim = null;
+const simStatus = document.getElementById('simStatus');
+function simEnterLeg() {   // teleport to the leg's first point (a portal, or the start)
+  const leg = sim.legs[sim.leg], layer = leg.grid === 'street' ? 'city' : 'freeway';
+  if (layer !== current && !sim.race) document.querySelector(`[data-layer=${layer}]`).click();
+  sim.i = 1; sim.px = leg.pts[0][0]; sim.pz = leg.pts[0][2];
+  sim.hold = sim.leg || sim.race ? 0 : 0.4;   // a portal is seamless in the game: no pause
+  if (sim.leg) sim.teleported = true;
+}
+function oppFrame() {   // one game frame of the opponent (+0xAFC): physics at full throttle, then move toward the target
+  const o = sim.car; o.step(true, false);
+  const v = Math.floor(oppScale(o.speed, sim.diff) * 58 / 10) + sim.dfrac, q = Math.floor(v / GAME_FPS);
+  sim.dfrac = v - q * GAME_FPS;
+  const leg = sim.legs[sim.leg], b = leg.pts[sim.i], d = Math.hypot(b[0] - sim.px, b[2] - sim.pz);
+  if (q >= d) {   // reached: stop on the target, take the next one the following frame
+    sim.px = b[0]; sim.pz = b[2];
+    if (++sim.i >= leg.pts.length) { if (++sim.leg >= sim.legs.length) return true; simEnterLeg(); }
+  } else { sim.px += (b[0] - sim.px) * q / d; sim.pz += (b[2] - sim.pz) * q / d; }
+  return false;
+}
+// the player's car, one game frame (handling constants from 'pref' 1, which the game loads over its defaults): CODE 6 +0x3982 (engine), CODE 1 +0x27AA (keyboard steering), +0x3854 (skid),
+// +0x447C (movement: speed * 6 / fps units, so 6 units per second per mph; the Corvette model is 57 units = 14 ft)
+// engine sound (CODE 6 +0x3704): BogasPitch(rpm/100 x 1000 + 15000, at most 85000; 27000 at or below 1200 rpm) on the
+// looped INST 11584 "Engine"; 65536 is the driver's 11,127 Hz. engine.wav is exported at the idle rate (27000 = 4,584 Hz),
+// so the playback rate here is pitch / 27000. The other sounds the viewer can trigger, by the game's handles (CODE 2 +0x770):
+// skid (A5-23142, +0x3918), thud + skid on a hard landing (+0x434E), the police siren looped while it chases (A5-23118),
+// "joel" when you are pulled over (A5-23126), the horn looped while its key is held (A5-23122, 22,254 Hz).
+const soundBox = document.getElementById('sound');
+const SOUNDS = { skid: null, thud: null, joel: null, kill: null, crash: null, splash: null, bell: null, police: [2384, 6344, 11127], horn: [1428, 4989, 22254] };
+let audio = null;
+async function audioInit() {
+  const ctx = new AudioContext(), load = async f => ctx.decodeAudioData(await (await fetch(`sounds/${f}.wav`)).arrayBuffer());
+  const names = ['engine', ...Object.keys(SOUNDS)], bufs = await Promise.all(names.map(load));
+  audio = { ctx, buf: Object.fromEntries(names.map((n, i) => [n, bufs[i]])), loops: {} };
+  audio.src = loopSound('engine', [370, 5682, 4584]); audio.gain = audio.src.gain;
+}
+function loopSound(name, [a, b, rate]) {   // a looped voice that stays allocated; its gain switches it on and off
+  const s = audio.ctx.createBufferSource(), gain = audio.ctx.createGain();
+  s.buffer = audio.buf[name]; s.loop = true; s.loopStart = a / rate; s.loopEnd = b / rate;
+  gain.gain.value = 0; s.connect(gain).connect(audio.ctx.destination); s.start(); s.gain = gain;
+  return s;
+}
+function playSound(name) {
+  if (!audio || audio === 'loading' || !soundBox.checked) return;
+  const s = audio.ctx.createBufferSource(); s.buffer = audio.buf[name]; s.connect(audio.ctx.destination); s.start();
+}
+function loopOn(name, on) {   // siren and horn
+  if (!audio || audio === 'loading') return;
+  const l = audio.loops[name] ??= loopSound(name, SOUNDS[name]);
+  l.gain.gain.value = on && soundBox.checked ? 0.5 : 0;
+}
+function engineSound() {
+  const on = soundBox.checked && mode === 'drive' && car.phys && !(sim && sim.paused);
+  if (on && !audio) { audio = 'loading'; audioInit(); return; }
+  if (!audio || audio === 'loading') return;
+  audio.gain.gain.value = on ? 0.35 : 0;
+  if (!on) return;
+  const r = car.phys.rpm, pitch = r > 12 ? Math.min(85000, r * 1000 + 15000) : 27000;
+  audio.src.playbackRate.value = pitch / 27000;
+  loopOn('police', police.siren); loopOn('horn', !!(keys.h || keys.z));
+}
+const skidSound = () => playSound('skid');
+function resetPlayer() {
+  Object.assign(car, { phys: new PhysCar(+pCarSel.value, true), wheel: 0, slide: 0, dfrac: 0, clock: 0,
+    pitch: 0, vy: 0, vacc: 0, air: false, bounce: false, tour: false, dmg: newDamage(), dead: false, crashQuiet: 0, repairUntil: 0, inRepair: false, damageFlash: 0, driveT: 0, shiftUntil: 0, lastGear: 1, pcool: 0 });
+  car.phys.dmg = car.dmg;
+  Object.assign(police, { wanted: 0, stop: 0, siren: false, penalty: 0, msg: '' });
+  const r = gameRoad(car.x, -car.z, 0); if (r) car.y = r.y;
+}
+// hills (CODE 6 +0x426C): the car sits on the road unless the road's pitch drops by more
+// than 2 degrees in one frame; then it flies, launched at 2 x speed / fps per frame upwards, with gravity
+// GRAVITY_RATE / fps added every frame, and bounces at half the launch speed until that is small. In the air
+// there is no drive, braking or steering. Heights here are three.js (y up); the game's y points down.
+// the game's road under the car (CODE 6 +0x3D72): block level x 224 plus the descriptor's height profile, and the
+// pitch from the ramp's heading table (degrees by heading / 11). Profiles 1, 3, 5, 7 (and 9, which takes 5's path)
+// are corner pieces that pick one of the ramps 2, 4, 6, 8 by the block's diagonal.
+function gameRoad(x, zg, deg) {
+  const R = D.road[current === 'city' ? 'street' : 'freeway'], col = Math.floor(x / 2048), row = Math.floor(zg / 2048);
+  if (col < 0 || col > 51 || row < 0 || row > 46) return null;
+  const i = row * 52 + col, lx = x - col * 2048, lz = zg - row * 2048, T = D.road.pitch, k = Math.floor(deg / 11);
+  let h = 0, pitch = 0;
+  const p2 = () => { pitch = lz < 1792 ? T[2][k] : 0; h = lz > 1792 ? 224 : lz >> 3; };
+  const p4 = () => { pitch = lx <= 256 ? 0 : T[4][k]; h = lx <= 256 ? 0 : ((lx - 256) & 2047) >> 3; };
+  const p6 = () => { pitch = lx <= 256 ? 0 : T[6][k]; h = lx <= 256 ? 224 : (1792 - ((lx - 256) & 2047)) >> 3; };
+  const p8 = () => { pitch = lz < 1792 ? T[8][k] : 0; h = lz >= 1792 ? 0 : (1792 - lz) >> 3; };
+  switch (R.profile[i]) {
+    case 0: break;
+    case 1: if (lx > 256) (lz >= 1792 || lz > lx ? p4 : p2)(); break;
+    case 2: p2(); break;
+    case 3: (lx < 256 ? p2 : lz > 1792 ? p6 : lz + lx < 2048 ? p2 : p6)(); break;
+    case 4: p4(); break;
+    case 6: p6(); break;
+    case 7: if (lx >= 256 && lz <= 1792) (lz + lx < 2048 ? p4 : p8)(); break;
+    case 8: p8(); break;
+    default: if (lz <= 1792) (lx < 256 ? p8 : lz < lx - 256 ? p6 : p8)();   // 5 and 9
+  }
+  return { y: R.level[i] * 224 + h, pitch };
+}
+function verticalFrame() {
+  const deg = Math.floor(car.heading * 2 / 91) % 360, r = gameRoad(car.x, -car.z, deg);
+  if (!r) return;
+  const road = r.y, roadPitch = r.pitch, oldY = car.y, oldPitch = car.pitch;
+  car.y = road; car.pitch = roadPitch;   // the road routine places the car first
+  const g = Math.floor(P.grav / GAME_FPS);
+  const launch = () => {
+    car.vacc = g;
+    const cand = road - car.vy - g;   // game: roadY + vy + g, with y down
+    if (cand <= oldY) return;         // not above last frame's height: stays down
+    car.air = true; car.y = cand; car.pitch = oldPitch;   // the game copies only the high word here (a bug)
+  };
+  if (car.bounce) { car.bounce = false; launch(); return; }
+  if (!car.air) {
+    if (oldPitch - roadPitch <= 2) return;
+    car.vy = -2 * Math.floor(car.phys.speed / GAME_FPS); launch(); return;
+  }
+  car.vacc += g;
+  const cand = oldY - car.vy - car.vacc;
+  if (cand > road) { car.y = cand; car.pitch = oldPitch - Math.floor(24 / GAME_FPS); return; }
+  car.bounce = true; car.vy >>= 1; car.vacc = 0;   // touchdown: bounce at half the launch speed
+  if (car.vy <= -8) { playSound('thud'); playSound('skid'); }
+  if (car.vy >= -6) { car.vy = 0; car.air = false; car.bounce = false; }
+}
+function gaugeText() {
+  const ph = car.phys; if (!ph) return '';
+  return `${ph.speed} mph · gear ${ph.gear}/${ph.n} · ${ph.rpm * 100} rpm` + (ph.shiftHint ? (ph.shiftHint > 0 ? ' · shift up (E)' : ' · shift down (Q)') : '')
+    + (car.slide ? ' · skidding' : '') + (car.air ? ' · airborne' : '')
+    + (() => { const M = car.dmg, t = M.d12 + M.d10 + M.d08 + M.d04 + M.d02; return t ? ` · damage ${t} (engine ${M.d08}, front ${M.d12 + M.d10}${M.pull ? ', pulls ' + (M.pull < 0 ? 'left' : 'right') : ''})` : ''; })()
+    + (car.repairUntil ? ' · repairing' : '')
+    + (trafficBox.checked ? ` · limit ${D.limits[police.limitIdx]} mph` + (police.wanted ? ' · wanted' : '') + (police.siren ? ' · 🚨 siren' : '') : '')
+    + (police.msg ? ` · ${police.msg}` : '') + (police.penalty ? ` · penalty ${police.penalty} s` : '');
+}
+function playerFrame() {
+  // the game's own keys work too (A5-14720): I throttle, M/Space brake, J/L steer, U/O and N/, combined, Z horn
+  const ph = car.phys, L = keys.a || keys.arrowleft || keys.j || keys.u || keys.n, R = keys.d || keys.arrowright || keys.l || keys.o || keys[','];
+  const gas = keys.w || keys.arrowup || keys.i || keys.u || keys.o, brk = keys.s || keys.arrowdown || keys.m || keys[' '] || keys.n || keys[','];
+  const grass = !car.air && zoneHere('grass').length > 0;   // A5-13452, set by the block's trigger zone
+  car.driveT += 1 / GAME_FPS;
+  if (ph.gear !== car.lastGear) { car.lastGear = ph.gear; car.shiftUntil = car.driveT + 1; }   // the shifter shows for 60 ticks
+  const held = !police.stop && !car.dead && !car.repairUntil;   // pulled over, wrecked or being repaired: no driving
+  ph.step(gas && !car.air && held, brk && !car.air && held, grass);   // +0x444C
+  if (car.air) {} else if (L || R) {   // no steering in the air (CODE 1 +0x2790)   // the keys turn the wheel by 4 x (MINTURNRATE >> speed / 20, at least 1) per frame, up to +-MAXTURNRATE
+    const w = P.wheel_max;
+    if (ph.speed) car.wheel = Math.max(-w, Math.min(w, car.wheel + ((R ? 1 : 0) - (L ? 1 : 0)) * 4 * Math.max(1, P.wheel_step >> Math.floor(ph.speed / 20))));
+  } else if (!car.air) car.wheel = car.dmg.pull;   // released: back to the mouse wheel, which a bent front end pulls aside
+  if (ph.speed) car.heading += (L || R) ? car.wheel : car.dmg.pull * 91 >> 1;
+  if (!car.slide && car.wheel) {   // too fast for this much lock: skid
+    const d1 = Math.floor(200 / Math.abs(car.wheel)), d0 = d1 ? Math.floor(7 / d1) : 0;
+    if (d0 && ph.speed > P.skid[d0 - 1] + P.skid_add - (grass ? 50 : 0)) { car.slide = Math.sign(car.wheel) * P.slide; skidSound(); }
+  }
+  if (car.slide) {   // the engine loses SKID_SCRUB / s; the car turns by slide / s while the slide decays by 1200 / s
+    ph.acc -= Math.floor(P.scrub / GAME_FPS);
+    car.heading += Math.trunc(car.slide / GAME_FPS);
+    car.slide = Math.abs(car.slide) < 200 ? 0 : car.slide - Math.sign(car.slide) * Math.floor(1200 / GAME_FPS);
+  }
+  car.heading = ((car.heading % 16384) + 16384) % 16384;
+  const v = ph.speed * 6 + car.dfrac, q = Math.floor(v / GAME_FPS); car.dfrac = v - q * GAME_FPS;
+  const sx = car.x, sn = -car.z;
+  car.x += Math.sin(car.yaw) * q; car.z += Math.cos(car.yaw) * q;
+  if (!car.air && !car.dead) { sceneryCollision(sx, sn); if (!car.dead) vehicleCollision(sx, sn); }
+  verticalFrame();
+  if (!car.air && !car.dead) { bayAndRepair(); checkPortal(); checkFinish(); }
+}
+// the game's views (CODE 6 +0x6A78, keys F1-F10): the eye is 12 above the car, whose origin is its ride height (6) above
+// the road, so 18 above the road, at the car's centre. F1 / F3 look out of the left / right window (heading -/+ 4095 of
+// 16384), F2 straight ahead, F4 chase: 150 behind along the heading, height H (A5-9864, -40 = 58 above the road; F7 up
+// and F8 down by 15, at most 1,500 up and at least 8 above the road), pitch (A5-9862, -6 degrees; F9 / F10 by 2, limit
+// 70); Option+F4 resets both. Every view projects with a focal length of 512 on the 512-pixel screen: 53.1 degrees
+// across. In front view a rear mirror (yaw + 180, mirrored) fills screen pixels 352-504 x 7-69; F6 turns it off.
+// F5 turns the instrument panel on and off. The player's car is only drawn in chase view.
+let carView = 'front', chaseH = -40, chasePitch = -6, mirrorsOn = true;
+const viewSel = document.getElementById('carView');
+const playerMesh = buildVehicle('NuVette'); playerMesh.visible = false; scene.add(playerMesh);
+const mirrorCam = new THREE.PerspectiveCamera(2 * Math.atan(31 / 512) * 180 / Math.PI, 152 / 62, 10, 400000);
+function setCarView(v) { carView = v; viewSel.value = v; dashKey = ''; }
+viewSel.onchange = () => { setCarView(viewSel.value); viewSel.blur(); };
+addEventListener('keydown', e => {
+  if (mode !== 'drive' || !/^F([1-9]|10)$/.test(e.key)) return;
+  e.preventDefault();
+  const k = +e.key.slice(1);
+  if (k === 1) setCarView('left'); else if (k === 2) setCarView('front'); else if (k === 3) setCarView('right');
+  else if (k === 4) { if (e.altKey) { chaseH = -40; chasePitch = -6; } setCarView('chase'); }
+  else if (k === 5) { dashBox.checked = !dashBox.checked; dashKey = ''; }
+  else if (k === 6) mirrorsOn = !mirrorsOn;
+  else if (k === 7) chaseH = Math.max(-1500, chaseH - 15);
+  else if (k === 8) { chaseH += 15; if (chaseH >= 0) chaseH = 10; }
+  else if (k === 9) chasePitch = Math.max(-70, chasePitch - 2);
+  else if (k === 10) chasePitch = Math.min(70, chasePitch + 2);
+});
+function driveCamera() {
+  const fov = 2 * Math.atan(256 / 512 / camera.aspect) * 180 / Math.PI;   // 53.1 degrees across
+  if (Math.abs(camera.fov - fov) > 1e-6) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  const chase = carView === 'chase';
+  const yaw = car.yaw + (carView === 'left' ? 1 : carView === 'right' ? -1 : 0) * 4095 * Math.PI / 8192;
+  const pitch = (chase ? chasePitch : car.pitch) * Math.PI / 180;
+  const ex = car.x - (chase ? Math.sin(car.yaw) * 150 : 0), ez = car.z - (chase ? Math.cos(car.yaw) * 150 : 0);
+  const ey = car.y + 18 - (chase ? chaseH : 0);
+  camera.position.set(ex, ey, ez);
+  camera.lookAt(ex + Math.sin(yaw) * Math.cos(pitch) * 1000, ey + Math.sin(pitch) * 1000, ez + Math.cos(yaw) * Math.cos(pitch) * 1000);
+  playerMesh.visible = chase;
+  if (chase) { playerMesh.position.set(car.x, car.y, car.z); playerMesh.rotation.set(0, car.yaw, 0); }
+  mirrorCam.position.set(car.x, car.y + 18, car.z);
+  mirrorCam.lookAt(car.x - Math.sin(car.yaw) * 1000, car.y + 18 - Math.sin(car.pitch * Math.PI / 180) * 1000, car.z - Math.cos(car.yaw) * 1000);
+}
+function drawMirror() {   // the rear-view mirror: a second, mirrored render into its screen rectangle
+  const W = renderer.domElement.clientWidth, Hh = renderer.domElement.clientHeight, k = W / 512;
+  const x = 352 * k, y = 7 * k, w = 152 * k, h = 62 * k;
+  mirrorCam.updateProjectionMatrix(); mirrorCam.projectionMatrix.elements[0] *= -1;
+  mirrorCam.projectionMatrixInverse.copy(mirrorCam.projectionMatrix).invert();
+  renderer.setScissorTest(true); renderer.setScissor(x, Hh - y - h, w, h); renderer.setViewport(x, Hh - y - h, w, h);
+  renderer.autoClear = false; renderer.clearDepth(); renderer.render(scene, mirrorCam); renderer.autoClear = true;
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, Hh);
+}
+
+// pedestrians (CODE 1 +0x41AE, +0x4002, +0x4112, +0x3FC2): one figure per street block around the car, from a pool of 19
+// handed out round-robin; a block keeps its figure while it stays in range. Blocks whose QUAD descriptor is on the
+// exclusion list get none. A figure stands at its block-local position on the road surface, turned like the player;
+// within 15 units on both axes it is knocked flat ("kill"), which sets wanted bit 5 (a 30 s ticket) every frame you are
+// that close. Figures stand up again once you have left their block. Near model below 1,024, Simpleman below 3,072.
+// The game visits 6, 9 or 12 blocks ahead of the car (A5-9482); the viewer uses the 3 x 3 blocks around it.
+let PED = null, pedNext = 0, pedCells = new Map();
+fetch('pedestrians.json').then(r => r.json()).then(j => {
+  PED = j; PED.excluded = new Set(j.excluded_types);
+  PED.pool.forEach(p => { p.down = false; p.near = buildVehicle(p.name); p.farMesh = buildVehicle('Simpleman'); scene.add(p.near, p.farMesh); p.near.visible = p.farMesh.visible = false; });
+}).catch(() => {});
+function pedestrianStep() {
+  if (!PED) return;
+  for (const p of PED.pool) p.near.visible = p.farMesh.visible = false;
+  if (current !== 'city' || !trafficBox.checked) { pedCells.clear(); return; }
+  const c0 = Math.floor(car.x / 2048), r0 = Math.floor(-car.z / 2048), next = new Map();
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    const c = c0 + dc, r = r0 + dr, key = r * 52 + c;
+    if (c < 0 || c > 51 || r < 0 || r > 46 || PED.excluded.has(D.road.street.desc[key])) continue;
+    let p = pedCells.get(key);
+    if (!p) { p = PED.pool[pedNext]; pedNext = (pedNext + 1) % PED.pool.length; }
+    next.set(key, p);
+  }
+  pedCells = next;
+  let hit = false;
+  for (const [key, p] of pedCells) {
+    const c = key % 52, r = Math.floor(key / 52), x = c * 2048 + p.x, n = r * 2048 + p.z;
+    if (c === c0 && r === r0 && !car.air && Math.abs(car.x - x) <= 15 && Math.abs(-car.z - n) <= 15) {
+      hit = true; police.wanted |= 32;
+      if (!p.down) { p.down = true; p.downYaw = car.yaw + Math.PI; playSound('kill'); }
+    }
+    const d = Math.hypot(camera.position.x - x, camera.position.z + n), m = d < 1024 ? p.near : d < 3072 ? p.farMesh : null;
+    if (!m) continue;
+    const g = gameRoad(x, n, 0);
+    m.visible = true; m.position.set(x, g ? g.y : car.y, -n);
+    m.rotation.set(p.down ? -Math.PI / 2 : 0, p.down ? p.downYaw : car.yaw, 0, 'YXZ');
+  }
+  if (!hit) for (const [key, p] of pedCells) if (p.down && key !== r0 * 52 + c0) p.down = false;   // +0x3F88
+}
+
+// collisions (CODE 6 +0x405A scenery, +0x5FC vehicles, +0x4C7C damage). Scenery is the block's zone rectangles that are
+// not triggers ({z0, x0, z1, x1}, inclusive). The car's four COLL corners (front-left, rear-left, rear-right, front-right,
+// from its position at the start of the frame) are tested; a hit backs the car up to about one frame of travel, pushes
+// it 3 units out of the nearest edge (or by the wall routine's vector), halves the engine and may damage it. Vehicles:
+// the player's footprint, swept over the frame, against each car's; the player bounces back and skids, the other car
+// is thrown along the summed momentum and spins to a stop as a wreck. The opponent doesn't react.
+const gridName = () => current === 'city' ? 'street' : 'freeway';
+function carCorners(x, n, deg, cls) {   // +0x2B2: COLL[100 + class][deg / 4] = two half-diagonals (dx, dn)
+  const C = D.coll[cls], i = (Math.floor(((deg % 360) + 360) % 360 / 4) % 91) * 4;
+  return [[x + C[i], n + C[i + 1]], [x - C[i + 2], n - C[i + 3]], [x - C[i], n - C[i + 1]], [x + C[i + 2], n + C[i + 3]]];
+}
+function solidEdge(x, n) {   // nearest edge (0: z0, 1: x0, 2: z1, 3: x1) of the first solid rectangle holding the point, or -1
+  const col = Math.floor(x / 2048), row = Math.floor(n / 2048);
+  if (col < 0 || col > 51 || row < 0 || row > 46) return -1;
+  const lx = x - col * 2048, lz = n - row * 2048;
+  for (const [z0, x0, z1, x1] of D.solids[D.road[gridName()].desc[row * 52 + col]] || []) {
+    if (lz < z0 || lx < x0 || lz > z1 || lx > x1) continue;
+    const d = [lz - z0, lx - x0, z1 - lz, x1 - lx], m = Math.min(...d);
+    return d.indexOf(m);
+  }
+  return -1;
+}
+function wallVector(x, n) {   // the wall routines run for corner 0 only
+  const z = D.zones.find(z => z.kind === 'wall' && z.grid === gridName() && inRect(z.rect, x, -n));
+  if (!z) return null;
+  if (z.routine === 0x584C) return current === 'city' ? [0, -5] : null;
+  if (z.routine === 0x5864) return current === 'city' ? [5, 0] : null;
+  const col = Math.floor(x / 2048), row = Math.floor(n / 2048), q = D.road[gridName()].desc[row * 52 + col];   // 0x532E
+  const w = D.curved_walls[(q >= 241 ? q - 13 : q) - 208];
+  if (!w) return null;
+  const d = Math.hypot(x - (col * 2048 + w[0]), n - (row * 2048 + w[1]));
+  return d <= 6897 ? [w[2], w[3]] : d >= 7402 ? [-w[2], -w[3]] : null;
+}
+const newDamage = () => ({ d12: 0, d10: 0, d08: 0, d06: 0, d04: 0, d02: 0, d00: 0, d98: 0, pull: 0 });
+function damage(side) {   // +0x4C7C; returns true when the car is wrecked
+  const lvl = +diffSel.value, s = car.phys.speed, M = car.dmg, ticks = Math.floor(car.driveT * 60);
+  if (lvl === 0) return false;
+  if (lvl === 1) { if (s < 30) return false; if (s > 200) return true; if (s >= 100) M.d08 = (M.d08 + 1) & 3; }
+  else { if (s < 15) return false; if (s > 160) return true; if (s >= 50) M.d08 = (M.d08 + 1) & 3; }
+  car.damageFlash = car.driveT + 1;
+  if (lvl === 1 ? (ticks & 3) === 0 : (ticks & 3) !== 0) {
+    const away = (p, start) => p === 0 ? start : p + Math.sign(p);
+    if (side === 0 && M.d12 < 3) { M.d12++; M.pull = away(M.pull, -1); }
+    else if (side !== 0 && M.d10 < 3) { M.d10++; M.pull = away(M.pull, 1); }
+    else if (M.d04 < 3) M.d04++; else if (M.d02 < 3) M.d02++;
+  }
+  M.d00 = (M.d12 + M.d10) >> 1;
+  return M.d00 + M.d08 + M.d06 + M.d02 >= 8;
+}
+function wreck(kind) {   // a fatal crash (PICT 147) or the bay (PICT 140): the drive ends; click to go on
+  car.dead = true; car.phys.speed = 0; car.phys.acc = car.phys.rpm = P.idle[car.phys.idx];
+  playSound(kind === 'water' ? 'splash' : 'crash');
+  const msg = kind === 'water' ? 'Into the bay: towed out' : 'Wrecked: towed away';
+  if (sim && sim.race) simStop(false);
+  simStatus.textContent = msg + ' · race over';
+  showPic(kind === 'water' ? 140 : 147, im => {
+    resultC.fillStyle = '#000'; resultC.fillRect(0, 0, 512, 342); resultC.drawImage(im, (512 - im.width) / 2, (342 - im.height) / 2);
+    resultEl.style.display = 'grid';
+    resultStep = () => { resultEl.style.display = 'none'; resetPlayer(); };
+  });
+}
+function crashSound() { if (car.phys.speed >= 15 && car.driveT > car.crashQuiet) { playSound('crash'); car.crashQuiet = car.driveT + 2; } }
+function sceneryCollision(sx, sn) {   // after the move from (sx, sn)
+  const n = -car.z, dx = car.x - sx, dn = n - sn, dist = Math.hypot(dx, dn);
+  const shift = dist >= 176 ? 4 : dist >= 88 ? 3 : dist >= 66 ? 2 : dist >= 44 ? 1 : 0;
+  const cs = carCorners(sx, sn, Math.floor(car.heading * 2 / 91), 2);
+  let edge = -1, side = 0;
+  for (let c = 0; c < 4 && edge < 0; c++) { edge = solidEdge(cs[c][0], cs[c][1]); side = c <= 1 ? 0 : 1; }
+  const wall = wallVector(cs[0][0], cs[0][1]);
+  if (edge < 0 && !wall) return;
+  police.wanted |= 2;
+  if (damage(side)) { wreck('crash'); return; }
+  crashSound();
+  let x = sx + Math.trunc(dx / (1 << shift)) - dx, z = sn + Math.trunc(dn / (1 << shift)) - dn;   // back up ~ one frame
+  if (wall) { x += wall[0]; z += wall[1]; }
+  else { x += [0, -3, 0, 3][edge]; z += [-3, 0, 3, 0][edge]; }
+  car.x = x; car.z = -z;
+  car.phys.acc >>= 1; car.phys.calc();
+}
+const inQuad = (p, q) => {   // +0x336: strictly inside the convex footprint
+  let s = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = q[i], b = q[(i + 1) % 4], cr = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    if (cr === 0) return false;
+    if (s === 0) s = Math.sign(cr); else if (Math.sign(cr) !== s) return false;
+  }
+  return true;
+};
+function vehicleCollision(sx, sn) {
+  const n = -car.z, k = Math.min(car.phys.speed >> 5, 8) + 1, deg = Math.floor(car.heading * 2 / 91);
+  const others = traffic.filter(c => Math.abs(c.x - car.x) + Math.abs(c.n - n) < 170);
+  if (sim && sim.race && simCar.visible) others.push({ x: simCar.position.x, n: -simCar.position.z, heading: (180 - simCar.rotation.y * 180 / Math.PI + 360) % 360, cls: 2, opponent: true });
+  for (const o of others) {
+    if (Math.abs(o.x - car.x) + Math.abs(o.n - n) >= 170) continue;
+    const oq = carCorners(o.x, o.n, o.wreck ? o.wdir : (o.street ? o.dir ?? o.heading : o.heading), o.cls ?? 2);
+    for (let j = 1; j <= k + 1; j++) {   // the sweep goes one step past the end of the move
+      const px = sx + (car.x - sx) * j / k, pn = sn + (n - sn) * j / k, pq = carCorners(px, pn, deg, 2);
+      const ci = pq.findIndex(p => inQuad(p, oq));
+      if (ci < 0 && !oq.some(p => inQuad(p, pq))) continue;
+      police.wanted |= 16;
+      const spd = car.phys.speed;
+      if (damage(ci === 1 || ci === 2 ? 1 : 0)) { wreck('crash'); return; }
+      playSound('crash');
+      car.x = sx; car.z = -sn;   // back to where the frame started
+      car.slide += (ci === 0 || ci === 2 ? -1 : 1) * 5 * spd;
+      car.phys.acc >>= 1; car.phys.calc();
+      if (!o.opponent) throwCar(o, spd);
+      return;
+    }
+  }
+}
+function throwCar(o, spd) {   // +0x126: the other car takes the summed momentum and spins to a stop
+  const s = [1, 2, 3, 5, 5, 5][o.cls ?? 2], hd = car.yaw, od = (o.street ? o.dir ?? o.heading : o.heading) * Math.PI / 180;
+  const mx = spd * 6 * Math.sin(hd) + (o.speed ?? TRAFFIC_SPEED) * (1 << s) * Math.sin(od);
+  const mn = -spd * 6 * Math.cos(hd) + (o.speed ?? TRAFFIC_SPEED) * (1 << s) * Math.cos(od);
+  o.wreck = { frames: 0 }; o.wspeed = Math.max(0, (mx + mn) >> s); o.wdir = (Math.atan2(mx, mn) * 180 / Math.PI + 360) % 360;
+}
+function wreckMove(o) {   // each frame: 120 slower (not scaled by the frame rate), 2 degrees of spin for up to 20 frames
+  if (o.wspeed <= 120) { o.wspeed = 0; return; }
+  const q = o.wspeed / GAME_FPS, r = o.wdir * Math.PI / 180;
+  o.x += Math.sin(r) * q; o.n += Math.cos(r) * q; o.wspeed -= 120;
+  if (o.wreck.frames++ < 20) o.wdir = (o.wdir + 2) % 360;
+}
+function bayAndRepair() {   // water (0x5AB8, 0x5A94 past the block's diagonal) and the repair stop (0x567E), corner 0
+  const n = -car.z, c0 = carCorners(car.x, n, Math.floor(car.heading * 2 / 91), 2)[0];
+  const g = gridName(), here = D.zones.filter(z => z.grid === g && inRect(z.rect, c0[0], -c0[1]));
+  for (const z of here) {
+    if (z.kind === 'water' && (z.routine === 0x5AB8 || ((c0[0] & 2047) + (c0[1] & 2047)) > 2048)) { wreck('water'); return; }
+  }
+  const rep = here.some(z => z.kind === 'repair');
+  if (rep && !car.inRepair) playSound('bell');
+  car.inRepair = rep;
+  const M = car.dmg, total = M.d12 + M.d10 + M.d08 + M.d06 + M.d04 + M.d02 + M.d00 + M.d98;
+  if (rep && car.phys.speed === 0 && !car.repairUntil && total > 0) car.repairUntil = car.driveT + (120 + 60 * total) / 60;
+  if (car.repairUntil && car.driveT >= car.repairUntil) { car.dmg = newDamage(); car.phys.dmg = car.dmg; car.repairUntil = 0; }
+}
+
+// trigger zones under the car (the game tests the block's rectangle list): grass, finish lines, portals
+const inRect = (r, x, z) => x >= r[0] && x <= r[2] && z >= Math.min(r[1], r[3]) && z <= Math.max(r[1], r[3]);
+function zoneHere(kind) { const g = current === 'city' ? 'street' : 'freeway'; return D.zones.filter(z => z.kind === kind && z.grid === g && inRect(z.rect, car.x, car.z)); }
+function checkPortal() {   // CODE 6 +0x532E...: set or shift the position and maybe change the map; the position inside the block can be kept
+  if (car.pcool > 0) { car.pcool--; return; }
+  const g = current === 'city' ? 'street' : 'freeway', p = D.portals.find(q => q.grid === g && inRect(q.rect, car.x, car.z));
+  if (!p) return;
+  const tx = p.to[0], tn = -p.to[2], n = -car.z;
+  if (p.shift) { car.x += tx; car.z = -(n + tn); }
+  else { car.x = tx + (p.keep === 'x' ? Math.floor(car.x) & 2047 : 0); car.z = -(tn + (p.keep === 'z' ? Math.floor(n) & 2047 : 0)); }
+  if (p.heading !== null) car.heading = p.heading * 91 >> 1;
+  if (p.to_grid !== g) document.querySelector(`[data-layer=${p.to_grid === 'street' ? 'city' : 'freeway'}]`).click();
+  const r = gameRoad(car.x, -car.z, 0); if (r) { car.y = r.y; car.pitch = 0; }
+  car.pcool = 10;
+}
+// finish lines (+0x5998, +0x55F8, +0x59BE): each belongs to one course; in course 4 the first two only advance the stage
+const FINISH_COURSE = { 0x5998: 0, 0x55F8: 1, 0x59BE: 2 };
+let raceCourse = 0, raceByte = 0;
+function checkFinish() {
+  if (!sim || !sim.race || car.tour) return;
+  for (const z of zoneHere('finish')) {
+    if (FINISH_COURSE[z.routine] !== raceByte) continue;
+    if (raceCourse === 3 && raceByte < 2) { raceByte++; return; }
+    playerFinished(); return;
+  }
+}
+// the result (+0x529C) and high scores (CODE 5 +0x282, +0x4F4): TIME 128 + course as ten records, fastest first
+const resultEl = document.getElementById('result'), resultC = document.getElementById('resultC').getContext('2d');
+const dashImg = {}, pic = n => { if (!dashImg[n]) { dashImg[n] = new Image(); dashImg[n].src = `dash/${n}.png`; } return dashImg[n]; };
+const hms = t => [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(v => String(v).padStart(2, '0')).join(':');
+function loadScores(course) { try { return JSON.parse(localStorage.getItem('vette.time.' + course)) || []; } catch { return []; } }
+function addScore(course, rec) {   // first slot that is slower: ties go after the existing entries
+  const t = loadScores(course); let k = t.findIndex(r => rec.secs < r.secs); if (k < 0) k = t.length;
+  t.splice(k, 0, rec); t.length = Math.min(t.length, 10);
+  try { localStorage.setItem('vette.time.' + course, JSON.stringify(t)); } catch {}
+  return t;
+}
+let resultStep = null;
+function showPic(n, ready) { const im = pic(n), go = () => ready(im); im.complete ? go() : im.addEventListener('load', go, { once: true }); }
+function playerFinished() {
+  const secs = Math.floor(sim.t) + police.penalty, oppT = sim.oppTime, opp = sim.car.idx - 4, course = raceCourse;
+  const name = (document.getElementById('driver').value || 'Driver').slice(0, 15);
+  const table = addScore(course, { name, time: hms(secs) + ['T', 'R', 'P'][sim.diff], secs });
+  const text = `${oppT === undefined ? 'You won' : 'You lost'}: ${hms(secs)}` + (police.penalty ? ` (including ${police.penalty} s of tickets)` : '') + (oppT === undefined ? '' : ` · opponent ${hms(Math.floor(oppT))}`);
+  simStop(false); simStatus.textContent = text; keys.w = keys.arrowup = false;
+  const drawScores = () => showPic(134, im => {
+    resultC.drawImage(im, 0, 0); resultC.fillStyle = '#000'; resultC.font = 'bold 12px Geneva, Verdana, sans-serif';
+    table.forEach((r, i) => { resultC.fillText(r.name, 250, 64 + 19 * i); resultC.fillText(r.time.slice(0, 8), 440, 64 + 19 * i); });
+    resultC.font = 'bold 24px Geneva, Verdana, sans-serif'; resultC.fillText(String(course + 1), 40, 50);
+    resultC.font = 'bold 18px Geneva, Verdana, sans-serif'; resultC.fillText(hms(secs), 122, 165);
+    if (oppT !== undefined) resultC.fillText(hms(Math.floor(oppT)), 122, 85);
+    resultStep = () => { resultEl.style.display = 'none'; };
+  });
+  showPic(oppT === undefined ? 141 : 135 + opp, im => {
+    resultC.fillStyle = '#000'; resultC.fillRect(0, 0, 512, 342); resultC.drawImage(im, (512 - im.width) / 2, (342 - im.height) / 2);
+    resultEl.style.display = 'grid'; resultStep = drawScores;
+  });
+}
+resultEl.onclick = () => { if (resultStep) resultStep(); };
+// the dashboard (Tools/export_dash.py has the layout): redrawn when anything it shows changes
+const dashC = document.getElementById('dash'), dashX = dashC.getContext('2d'), dashBox = document.getElementById('dashOn');
+let dashKey = '';
+[24055, 16939, 16972, 28429, 4612, 18439, 3726, 21623, 9999, 4343, 7166, 13406, 21439, 10353].forEach(pic);
+function drawDash() {
+  const on = dashBox.checked && mode === 'drive' && car.phys && view === '3d' && carView === 'front';
+  dashC.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  const ph = car.phys, secs = Math.floor(sim && sim.race ? sim.t + police.penalty : car.driveT), mph = Math.min(999, ph.speed), v = ph.rpm;
+  const sh = car.driveT < car.shiftUntil, gp = ({ 4: 10000, 5: 10006 }[ph.n] ?? 10013) + ph.gear; pic(gp);
+  const key = [mph, v, ph.gear, secs, ph.shiftHint, ph.auto, car.tour, sh, Object.values(dashImg).filter(i => i.complete).length].join();
+  if (key === dashKey) return; dashKey = key;
+  const b = (n, x, y, w, h, sx = 0, sy = 0) => { if (w > 0 && h > 0 && dashImg[n]?.complete) dashX.drawImage(dashImg[n], sx, sy, w, h, x, y - 197, w, h); };
+  dashX.imageSmoothingEnabled = false;
+  b(24055, 0, 197, 512, 146);
+  const n = mph < 5 ? 0 : mph < 85 ? (((mph - 5) >> 2) + 1) * 3 : 60;
+  b(16939, 120, 272, 56, 61); b(16972, 120, 333 - n, 56, n, 0, 61 - n);
+  [...String(mph).padStart(3, '0')].forEach((d, k) => b(18439, 144 + 8 * k, 310, 8, 13, 8 * +d));
+  b(28429, 272, 272, 72, 61); b(4612, 272, 272, v >= 65 ? 18 : v, 61);
+  [...String(v % 100).padStart(2, '0')].forEach((d, k) => b(18439, 316 + 8 * k, 310, 8, 13, 8 * +d));
+  b(ph.auto ? 7166 : 13406, 232, 267, 24, 7);   // gearbox lamp (+46)
+  b(4343, 184, 267, 32, 7);                      // cruise lamp, off
+  b(ph.shiftHint ? 10353 : 21439, 272, 257, 16, 18);   // shift hint (+48)
+  if (sh) { b(9999, 392, 278, 120, 64); b(gp, 424, 291, 40, 29); }   // the shifter, while changing gear
+  if (car.tour) [19, 14, 20, 17].forEach((g, k) => b(21623, 208 + 8 * k, 240, 8, 8, 8 * g));   // "TOUR"
+  else [[192, Math.floor(secs / 3600) % 10], [208, Math.floor(secs / 600) % 6], [216, Math.floor(secs / 60) % 10], [232, Math.floor(secs % 60 / 10)], [240, secs % 10]]
+    .forEach(([x, d]) => b(3726, x, 240, 8, 8, 8 * d));
+}
+// Tour mode (CODE 1 +0x3442): jump to a sight on the streets; the clock reads TOUR and finish lines do nothing
+const tourSel = document.getElementById('tour');
+D.tour.forEach((t, i) => tourSel.add(new Option(t.name, i)));
+tourSel.onchange = () => {
+  if (tourSel.value === '') { car.tour = false; return; }
+  const t = D.tour[+tourSel.value];
+  if (sim) simStop(false);
+  if (current !== 'city') document.querySelector('[data-layer=city]').click();
+  if (view !== '3d') setView('3d');
+  if (mode !== 'drive') setMode('drive');
+  Object.assign(car, { x: t.x, z: -t.z, heading: t.heading * 91 >> 1 });
+  resetPlayer(); car.tour = true; tourSel.blur();
+};
+addEventListener('keydown', e => {
+  if (mode !== 'drive' || !car.phys || car.phys.auto || e.target.tagName === 'SELECT') return;
+  if (e.key === 'e' || e.key === 'E' || e.key === '=') car.phys.manual(1); else if (e.key === 'q' || e.key === 'Q' || e.key === '-') car.phys.manual(-1);
+  else if (e.key >= '1' && e.key <= '6' && +e.key <= car.phys.n) { car.phys.gear = +e.key; car.phys.calc(); }
+});
+pCarSel.onchange = () => { if (mode === 'drive') resetPlayer(); };
+function simStart(race) {
+  if (sel.value === '') { sel.value = '0'; showRoute(); }
+  const c = D.courses[+sel.value];
+  raceCourse = Math.min(3, Math.floor(c.id / 100) - 1); raceByte = raceCourse === 3 ? 0 : raceCourse;
+  sim = { c, legs: c.legs.filter(l => l.pts.length > 1), leg: 0, hold: 0, t: 0, frames: 0, clock: 0, dfrac: 0, paused: false, chase: 1, race,
+    car: new PhysCar(4 + +oCarSel.value, false), diff: +diffSel.value };
+  if (race) {   // you drive from the player's start (start table, A5-20600); the opponent runs the course
+    if (current !== 'city') document.querySelector('[data-layer=city]').click();
+    const st = D.starts[Math.min(3, Math.floor(c.id / 100) - 1)];
+    setMode('drive'); Object.assign(car, { x: st[2], z: -st[3], heading: 12288, y: 0 }); resetPlayer();   // heading 270 = west
+  } else if (mode === 'drive') setMode('orbit');
+  if (!race) orbit.enabled = false;
+  simCar = buildVehicle(D.opponent_model[+oCarSel.value]);   // CODE 6 +0x9EE: the object record by opponent car
+  scene.add(simCar); simEnterLeg();
+  document.getElementById('simPlay').textContent = '⏸ Pause';
+}
+function simStop(finished) {
+  if (!sim) return;
+  const p = simCar.position, race = sim.race;
+  scene.remove(simCar);
+  if (race) { sim = null; document.getElementById('simPlay').textContent = '▶ Drive course';
+    return; }
+  simStatus.textContent = finished ? `${P.opponent[sim.car.idx - 4]} finished ${sim.c.name} in ${sim.t.toFixed(1)} s (${GAME_FPS} fps game time).` : '';
+  sim = null; document.getElementById('simPlay').textContent = '▶ Drive course';
+  if (view === '3d') { orbit.enabled = true; orbit.target.set(p.x, 0, p.z); orbit.update(); }
+}
+document.getElementById('simPlay').onclick = () => {
+  if (!sim) simStart(); else { sim.paused = !sim.paused; document.getElementById('simPlay').textContent = sim.paused ? '▶ Resume' : '⏸ Pause'; }
+};
+document.getElementById('simStop').onclick = () => simStop(false);
+document.getElementById('simRace').onclick = () => { simStop(false); simStart(true); };
+addEventListener('keydown', e => { if (e.key === ' ' && e.target.tagName !== 'SELECT' && mode !== 'drive') { e.preventDefault(); document.getElementById('simPlay').click(); } });
+function simStep(dt) {
+  const before = simCar.position.clone();
+  if (!sim.paused) {
+    if (sim.hold > 0) sim.hold -= dt;
+    else {
+      sim.clock += dt * +document.getElementById('simSpeed').value * GAME_FPS;
+      while (sim.clock >= 1) {
+        sim.clock -= 1; sim.frames++;
+        if (sim.oppTime === undefined && oppFrame()) {
+          sim.t = sim.frames / GAME_FPS;
+          if (!sim.race) { simStop(true); return; }
+          // the race goes on: the opponent stops on its last point and its time is kept (+0x11AE); you lose when you arrive
+          sim.oppTime = sim.t; sim.car.speed = 0; sim.leg = sim.legs.length - 1; sim.i = sim.legs[sim.leg].pts.length - 1;
+          const e = sim.legs[sim.leg].pts[sim.i]; sim.px = e[0]; sim.pz = e[2];
+        }
+      }
+      sim.t = sim.frames / GAME_FPS;
+    }
+  }
+  const leg = sim.legs[sim.leg];
+  const a = leg.pts[sim.i - 1], b = leg.pts[sim.i], ab = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  const f = ab ? Math.min(1, Math.hypot(sim.px - a[0], sim.pz - a[2]) / ab) : 1;
+  const x = sim.px, y = a[1] + (b[1] - a[1]) * f - 40, z = sim.pz;
+  const yaw = ab ? Math.atan2(b[0] - a[0], b[2] - a[2]) : simCar.rotation.y;
+  const o = sim.car, gauge = `${o.speed} mph · gear ${o.gear} · ${o.rpm * 100} rpm`;
+  simCar.position.set(x, y, z); simCar.rotation.y = yaw;
+  if (sim.race) {   // racing: the opponent is only visible while it is on the map you are on
+    simCar.visible = (leg.grid === 'street') === (current === 'city');
+    const gap = Math.hypot(x - car.x, z - car.z);
+    simStatus.textContent = `Racing ${sim.c.name} · you: ${gaugeText()} · opponent ${o.speed} mph on leg ${sim.leg + 1}/${sim.legs.length} (${leg.grid === 'street' ? 'streets' : 'freeway'})`
+      + (simCar.visible ? ` · ${Math.round(gap)} units away` : ' · on the other map') + ` · ${sim.t.toFixed(1)} s${sim.paused ? ' · paused' : ''}`
+      + (sim.oppTime !== undefined ? ` · opponent finished in ${sim.oppTime.toFixed(1)} s` : '') + (raceCourse === 3 ? ` · stage ${raceByte + 1}/3` : '');
+    const upp = 2 * camera.position.distanceTo(simCar.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;
+    simCar.scale.setScalar(Math.max(1, 24 * upp / CAR_LEN));
+    return;
+  }
+  simCar.visible = true;
+  addrEl.textContent = address(x, z, yaw, leg.grid);
+  // keep the car at least ~32 px long on screen: grow it when zoomed out (true size when close)
+  const upp = view === '2d' ? (ortho.top - ortho.bottom) / ortho.zoom / innerHeight
+    : 2 * camera.position.distanceTo(simCar.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;
+  simCar.scale.setScalar(Math.max(1, 32 * upp / CAR_LEN));
+  if (view === '2d') { map2d.target.set(x, 0, z); ortho.position.set(x, ortho.position.y, z); }
+  else {   // chase camera
+    const dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const k = sim.chase;   // zoom and Fit scale the chase distance
+    if (sim.teleported) {   // portal: the game only moves the car, so carry the camera along unchanged;
+      camera.position.add(new THREE.Vector3(x, y, z).sub(before));   // any turn afterwards eases in as on a bend
+      sim.teleported = false;
+    }
+    camera.position.lerp(new THREE.Vector3(x - dx * 1800 * k, y + 800 * k, z - dz * 1800 * k), Math.min(1, dt * 4));
+    camera.lookAt(x + dx * 600, y + 100, z + dz * 600); orbit.target.set(x, y, z);
+  }
+  simStatus.textContent = `${P.opponent[o.idx - 4]} (${['easy', 'medium', 'hard'][sim.diff]}) on ${sim.c.name} · ${gauge} · leg ${sim.leg + 1}/${sim.legs.length} on the ${leg.grid === 'street' ? 'streets' : 'freeway'}`
+    + ` · ${sim.t.toFixed(1)} s${sim.paused ? ' · paused' : ''}`;
+}
+
+// freeway traffic, as the game spawns and steers it: FWTP spawn table keyed by the followed car's freeway
+// cell, JHPF spawn offset/heading (every second car uses the alternate script's lane), FWTM script per
+// block and heading for the cell 512 units ahead, FREE 32-step steering scripts (dx east, dz north): each step is the
+// car's next target, which it drives to at its own speed (+0xB6E: speed / fps units per frame, stopping on the target)
+const T = D.traffic, trafficBox = document.getElementById('traffic'), trafficInfo = document.getElementById('trafficInfo');
+const TRAFFIC_SPEED = 344;   // units per second (about 57 mph): 120 + 32 x 7 for every freeway block (+0x1D04)
+let traffic = [], lastCell = -1, altLane = false, trafficClock = 0;
+let poolNext = 2, trafficGrid = null;   // the 32-vehicle pool (A5-13606): 0 player, 1 opponent, 2 the police car, 3-31 traffic
+const quadrant = h => (h <= 45 || h > 315) ? 0 : h <= 135 ? 1 : h <= 225 ? 2 : 3;
+function freewayCell(x, n) { const c = Math.floor(x / 2048), r = Math.floor(n / 2048); return (c < 0 || c > 51 || r < 0 || r > 45) ? -1 : r * 52 + c; }
+function pickScript(car) {   // FWTM: script for the block 512 units ahead, by heading quadrant; 0 or none = leave
+  const q = quadrant(car.heading), ax = car.x + [0, 512, 0, -512][q], an = car.n + [512, 0, -512, 0][q];
+  const i = freewayCell(ax, an), row = i < 0 ? null : T.fwtm[T.desc[i]];
+  car.script = row ? row[q] : 0; car.frame = 0; car.target = null;
+  return car.script && T.free[car.script];
+}
+function clearTraffic() { for (const c of traffic) scene.remove(c.mesh); traffic = []; lastCell = -1; trafficInfo.textContent = ''; }
+function spawnAt(cellCol, cellRow, script) {
+  let p = script, J = T.jhpf[p];
+  if (altLane && J && J[0]) { p = J[0]; J = T.jhpf[p]; }   // every second spawn: the opposite lane
+  altLane = !altLane;
+  if (!J) return;
+  const slot = poolNext, model = D.pool[poolNext]; poolNext = poolNext >= 31 ? 2 : poolNext + 1;
+  const car = { x: cellCol * 2048 + J[1], n: cellRow * 2048 + J[2], heading: J[3] * 90, frac: 0, cls: D.pool_class[slot], police: model === 'Police', mesh: buildVehicle(model) };
+  if (!pickScript(car)) return;
+  if (traffic.length >= 14) scene.remove(traffic.shift().mesh);
+  scene.add(car.mesh); traffic.push(car);
+}
+function trafficFocus() {   // the car traffic is spawned around: the simulated drive or the Drive camera
+  if (!trafficBox.checked) return null;
+  if (sim && !sim.race) { const p = simCar.position, y = simCar.rotation.y;
+    return { x: p.x, n: -p.z, bearing: (Math.atan2(Math.sin(y), -Math.cos(y)) * 180 / Math.PI + 360) % 360, speed: sim.car.speed }; }
+  if (mode === 'drive' && car.phys) return { x: car.x, n: -car.z, bearing: car.heading * 360 / 16384, speed: car.phys.speed, player: true };
+  return null;
+}
+
+// street traffic (CODE 6 +0x2584 spawn, +0x1354 steering, +0x1D04 speed). Nav words (MAPS 3333): bit 15 road,
+// bit 14 one-way, bit 13 its direction (+z / +x), bits 10-12 speed-limit index. Traffic drives on the right in
+// fixed lanes, stops 128 units before each cross street, then turns toward the player if the nav words allow it.
+const TRAFFIC_DENSITY = 15;   // A5-13970 from pref 1; it counts the player and the opponent
+const LANE = { 0: [160, 1792], 90: [-1, 1888], 180: [96, 2048], 270: [256, 1952] };   // lane offset in the block by heading
+let gameTicks = 0, spawnTicks = 0, sameStreet = false;
+const navW = (col, row, w) => (col < 0 || col > 51 || row < 0 || row > 46) ? 0 : D.nav[2 * (row * 52 + col) + w];
+function navWords(x, n, h) {   // +0x5FFE: forward, straight, right and left nav words for heading h
+  const c = Math.floor(x / 2048), r = Math.floor(n / 2048);
+  return [[navW(c, r, 0), navW(c, r + 1, 0), navW(c, r, 1), navW(c - 1, r, 1)],
+          [navW(c, r, 1), navW(c + 1, r, 1), navW(c + 1, r, 0), navW(c + 1, r + 1, 0)],
+          [navW(c, r, 0), navW(c, r - 1, 0), navW(c - 1, r - 1, 1), navW(c, r - 1, 1)],
+          [navW(c, r, 1), navW(c - 1, r, 1), navW(c, r + 1, 0), navW(c, r, 0)]][h / 90];
+}
+const allowed = (w, h) => (w & 0x8000) && (!(w & 0x4000) || ((w & 0x2000) ? (h === 0 || h === 90) : (h === 180 || h === 270)));   // +0x1270
+function stopTarget(c) {   // state 2: drive straight to 128 units before the next cross street
+  const x = Math.floor(c.x), n = Math.floor(c.n);
+  return c.heading === 0 ? [x, ((n + 1792) & ~2047) + 1792] : c.heading === 90 ? [(x + 2048) & ~2047, n]
+    : c.heading === 180 ? [x, (n - 1792) & ~2047] : [((x - 1792) & ~2047) + 256, n];
+}
+function streetSpawn(f) {
+  if (traffic.length >= TRAFFIC_DENSITY - 2) return;
+  const fc = Math.floor(f.x / 2048), fr = Math.floor(f.n / 2048);
+  sameStreet = (fr >= 44 || fc <= 2) ? false : !sameStreet;   // the two placements alternate
+  const ph = Math.round(f.bearing / 90) % 4 * 90, rad = h => h * Math.PI / 180;
+  let fwd, lat, h;
+  if (sameStreet) { fwd = 4096; lat = 0; h = Math.random() < 0.5 ? ph : (ph + 180) % 360; }   // +0x2498
+  else {   // +0x2434: a cross street, nearer when the player is slow, heading toward the player's line
+    [fwd, lat] = f.speed < 20 ? [0, 4096] : f.speed < 55 ? [2048, 4096] : [4096, 2048];
+    if (Math.random() < 0.5) lat = -lat;
+    h = (ph + (lat > 0 ? 270 : 90)) % 360;
+  }
+  let x = f.x + Math.sin(rad(ph)) * fwd + Math.sin(rad(ph + 90)) * lat, n = f.n + Math.cos(rad(ph)) * fwd + Math.cos(rad(ph + 90)) * lat;
+  x = (Math.floor(x) & ~2047) + LANE[h][0]; n = (Math.floor(n) & ~2047) + LANE[h][1];
+  if (x <= 2048 || x >= 104448 || n <= 2048 || n >= 93184) return;
+  const fw = navWords(x, n, h)[0];
+  if (!(fw & 0x8000) || (fw & 0x4000)) return;
+  if (traffic.some(c => Math.hypot(c.x - x, c.n - n) < 100)) return;
+  const slot = poolNext, model = D.pool[poolNext]; poolNext = poolNext >= 31 ? 2 : poolNext + 1;
+  const c = { x, n, heading: h, state: 2, steps: 0, frac: 0, speed: 120 + 32 * ((fw >> 10) & 7) + Math.floor(Math.random() * 32),
+    police: model === 'Police', mesh: buildVehicle(model), street: true, cls: D.pool_class[slot] };
+  c.target = stopTarget(c);
+  scene.add(c.mesh); traffic.push(c);
+}
+function streetNext(c, f) {   // the car reached its target
+  if (c.state !== 2) {   // turning: next CURV step, or the turn is done
+    if (--c.steps > 0) { const st = D.curv[c.q][c.state], k = 2 * (16 - c.steps); c.target = [c.x + st[k], c.n + st[k + 1]]; return; }
+    c.heading = (c.heading + (c.state === 0 ? 90 : 270)) % 360; c.state = 2; c.target = stopTarget(c); return;
+  }
+  let rel = (Math.atan2(f.x - c.x, f.n - c.n) * 180 / Math.PI - c.heading + 540) % 360 - 180;   // bearing to the player
+  const want = Math.abs(rel) <= 45 ? 2 : rel > 45 ? 0 : 1;
+  const [, sw, rw, lw] = navWords(c.x, c.n, c.heading);
+  const ok = { 2: allowed(sw, c.heading), 0: allowed(rw, (c.heading + 90) % 360), 1: allowed(lw, (c.heading + 270) % 360) };
+  const pick = [want, 2, 0, 1].find(m => ok[m]);
+  if (pick === undefined) { c.gone = true; return; }
+  if (pick === 2) { c.target = stopTarget(c); return; }
+  c.state = pick; c.q = c.heading / 90; c.steps = 16;
+  const st = D.curv[c.q][pick]; c.target = [c.x + st[0], c.n + st[1]];
+}
+function lightGreen(h) {   // traffic lights (+0x65D6): 1024-tick cycle, north-south green first
+  const t = gameTicks & 1023, ns = t <= 460 ? 1 : t <= 512 ? 2 : 0, ew = t <= 512 ? 0 : t <= 972 ? 1 : 2;
+  return (h === 0 || h === 180 ? ns : ew) === 1;
+}
+function streetMove(c, f) {
+  if (c.frozen) return;
+  const d0 = Math.hypot(c.target[0] - c.x, c.target[1] - c.n);
+  if (c.state === 2 && d0 < 60) {   // at a junction: wait for green
+    const [, , rw, lw] = navWords(c.x, c.n, c.heading);
+    if (((rw | lw) & 0x8000) && !lightGreen(c.heading)) return;
+  }
+  const v = c.speed + c.frac; let q = Math.floor(v / GAME_FPS); c.frac = v - q * GAME_FPS;
+  for (let guard = 0; q > 0 && guard < 20 && !c.gone; guard++) {   // leftover distance carries into the next step
+    const d = Math.hypot(c.target[0] - c.x, c.target[1] - c.n);
+    if (q >= d) { [c.x, c.n] = c.target; q -= d; streetNext(c, f); }
+    else { c.x += (c.target[0] - c.x) * q / d; c.n += (c.target[1] - c.n) * q / d; q = 0; }
+  }
+  if (c.state !== 2) { const dx = c.target[0] - c.x, dz = c.target[1] - c.n; if (dx || dz) c.dir = Math.atan2(dx, dz) * 180 / Math.PI; }
+  else c.dir = c.heading;
+}
+
+// police (CODE 1 +0x39C2 speeding, CODE 6 +0x183A / +0xDD4 pursuit, +0xF68 the stop): driving faster than the street's
+// limit makes you wanted (bit 0 of +50); a police car within 2048 units turns its siren on, and within 200 (136 on
+// the freeway) pulls you over: 3 s stopped, the officer, then a ticket of 5 s on your race time (one in seven drivers
+// is let off), 3 s more, and the wanted flag is cleared
+// the officer's dialog (CODE 6 +0xEE0 opens it; CODE 1 +0x2F72 down, +0x2FC2 up, +0x3014 OK): PICT 139 with an inverted bar
+// that moves 11 px per row. Every move adds 1 to the counter, up or down; going down past row 8 wraps to row 1 with the
+// counter at 0, going up past row 1 jumps to row 8 (2 px high) with the counter at 6. A random 0-6 equal to the counter lets
+// you off. The excuse you pick is never read.
+const excuseEl = document.getElementById('excuse'), excuseX = document.getElementById('excuseC').getContext('2d');
+const excuse = { top: 62, counter: 0 };
+function excuseDraw() {
+  showPic(139, im => {
+    excuseX.globalCompositeOperation = 'source-over'; excuseX.drawImage(im, 0, 0);
+    excuseX.globalCompositeOperation = 'difference'; excuseX.fillStyle = '#fff';
+    excuseX.fillRect(189 - 160, excuse.top - 30, 482 - 189, 11);   // InvertRect A5-20262
+    excuseX.globalCompositeOperation = 'source-over';
+  });
+}
+function excuseOpen() { excuse.top = 62; excuse.counter = 0; excuseEl.style.display = 'grid'; excuseDraw(); }
+function excuseKey(k) {
+  if (k === 'ArrowDown' || k === '=') { excuse.counter++; if (excuse.top >= 137) { excuse.top = 62; excuse.counter = 0; } else excuse.top += 11; }
+  else if (k === 'ArrowUp' || k === '-') { excuse.counter++; if (excuse.top <= 62) { excuse.top = 137; excuse.counter = 6; } else excuse.top -= 11; }
+  else if (k === 'Enter' || k === 'Return') {
+    excuseEl.style.display = 'none';
+    const r = Math.floor(Math.random() * 7), letOff = !(police.wanted & 32) && r === excuse.counter;
+    police.stop = letOff ? 3 : 4; police.until = gameTicks + 180;
+    if (!letOff) ticket();
+    else police.msg = 'The officer lets you off with a warning';
+    return;
+  } else return;
+  excuseDraw();
+}
+addEventListener('keydown', e => { if (police.stop === 2 && excuseEl.style.display !== 'none') { excuseKey(e.key); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+function ticket() {   // +0x1056: the race start moves back by the table entry of every wanted bit (+0x107E, in ticks)
+  const T = { 1: [5, 'speeding'], 2: [10, 'reckless driving'], 16: [10, 'hit and run'], 32: [30, 'vehicular manslaughter'] };
+  const got = Object.entries(T).filter(([b]) => police.wanted & b);
+  const secs = got.reduce((a, [, [t]]) => a + t, 0);
+  police.penalty += secs; police.msg = `Ticket for ${got.map(([, [, n]]) => n).join(', ')}: ${secs} s added to your time`;
+}
+const police = { wanted: 0, limitIdx: 0, stop: 0, until: 0, siren: false, dialogs: 0, penalty: 0, msg: '' };
+function policeFrame(f) {
+  if (!f.player) return;
+  const fw = navWords(f.x, f.n, Math.round(f.bearing / 90) % 4 * 90)[0];
+  if (current === 'freeway') police.limitIdx = 7; else if (fw & 0x8000) police.limitIdx = (fw >> 10) & 7;
+  const ph = car.phys;
+  if (police.stop) {   // pulled over: the car stands still
+    ph.speed = 0; ph.gear = 1; ph.acc = ph.rpm = P.idle[ph.idx];
+    if (gameTicks < police.until) return;
+    if (police.stop === 1) { police.stop = 2; excuseOpen(); }   // the officer: "List of Excuses" until you press Return
+    else if (police.stop === 2) {}
+    else { police.stop = 0; police.wanted = 0; police.msg = '';
+      for (const c of traffic) c.frozen = false; }
+    return;
+  }
+  if (ph.speed > D.limits[police.limitIdx]) police.wanted |= 1;
+  police.siren = false;
+  if (!police.wanted) return;
+  for (const c of traffic.filter(c => c.police)) {
+    const d = Math.hypot(c.x - f.x, c.n - f.n);
+    if (d > 2048) continue;
+    police.siren = true;
+    if (d < (current === 'freeway' ? 136 : 200)) {
+      police.stop = 1; police.until = gameTicks + 180; c.frozen = true; police.siren = false;
+      police.msg = 'Pulled over by the police'; playSound('joel');
+    }
+  }
+}
+
+function trafficStep(dt) {
+  const f = trafficFocus(), grid = current === 'freeway' ? 'freeway' : 'street';
+  if (!f || grid !== trafficGrid) { if (traffic.length) clearTraffic(); trafficGrid = f ? grid : null; if (!f) return; }
+  if (grid === 'freeway') {
+    const cell = freewayCell(f.x, f.n);
+    if (cell >= 0 && cell !== lastCell) {   // FWTP: entering a new freeway cell may spawn a car
+      lastCell = cell;
+      const col = cell % 52, row = Math.floor(cell / 52), h = f.bearing / 360 * 16384;
+      for (const [c, r, a, b, pa, d, e, pd] of T.fwtp)
+        if (c === col && r === row) { const south = h > 6144 && h < 14336; spawnAt(south ? d : a, south ? e : b, south ? pd : pa); }
+    }
+  }
+  trafficClock += dt * GAME_FPS * (sim ? +document.getElementById('simSpeed').value : 1) * (sim && sim.paused ? 0 : 1);
+  while (trafficClock >= 1) {   // one game frame
+    trafficClock -= 1; gameTicks += 60 / GAME_FPS;
+    if (grid === 'street' && (spawnTicks += 60 / GAME_FPS) >= 35) { spawnTicks -= 35; streetSpawn(f); }
+    for (const car of traffic) {
+      if (car.wreck) { wreckMove(car); continue; }
+      if (car.street) { streetMove(car, f); continue; }
+      if (car.frozen) continue;
+      if (!car.target) {   // next step of the script is the next target
+        if (car.frame >= 32 && !pickScript(car)) { car.gone = true; continue; }
+        const st = T.free[car.script][car.frame++];
+        car.target = [car.x + st[0], car.n + st[1]];
+        if (st[0] || st[1]) car.heading = (Math.atan2(st[0], st[1]) * 180 / Math.PI + 360) % 360;
+      }
+      const v = TRAFFIC_SPEED + car.frac, q = Math.floor(v / GAME_FPS), d = Math.hypot(car.target[0] - car.x, car.target[1] - car.n);
+      car.frac = v - q * GAME_FPS;
+      if (q >= d) { [car.x, car.n] = car.target; car.target = null; }
+      else { car.x += (car.target[0] - car.x) * q / d; car.n += (car.target[1] - car.n) * q / d; }
+    }
+    policeFrame(f);
+    traffic = traffic.filter(c => {   // street traffic leaves beyond 5120 (Manhattan) of the player (+0x2522)
+      const far = c.street ? Math.abs(c.x - f.x) + Math.abs(c.n - f.n) > (f.n >= 88064 ? 9216 : 5120) : Math.hypot(c.x - f.x, c.n - f.n) >= 40000;
+      const keep = !c.gone && !far; if (!keep) scene.remove(c.mesh); return keep; });
+  }
+  const upp = view === '2d' ? (ortho.top - ortho.bottom) / ortho.zoom / innerHeight : null;
+  for (const car of traffic) {
+    let y;
+    if (car.street) { const r = gameRoad(car.x, car.n, car.heading); y = r ? r.y : 0; }
+    else { const i = freewayCell(car.x, car.n); y = i < 0 ? 0 : T.level[i] * 224; }
+    car.mesh.position.set(car.x, y + 20, -car.n);
+    car.mesh.rotation.y = Math.PI - (car.wreck ? car.wdir : car.street ? car.dir ?? car.heading : car.heading) * Math.PI / 180;
+    const u = upp ?? 2 * camera.position.distanceTo(car.mesh.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;
+    car.mesh.scale.setScalar(Math.max(1, 24 * u / CAR_LEN));
+  }
+  const cops = traffic.filter(c => c.police).length;
+  trafficInfo.textContent = `${traffic.length} traffic car(s) on the ${grid === 'freeway' ? 'freeway' : 'streets'}` + (cops ? ' · including the police car' : '');
+}
+trafficBox.onchange = () => { if (!trafficBox.checked) clearTraffic(); };
+
+renderer.setAnimationLoop(t => {
+  const dt = Math.min((t - last) / 1000, 0.1); last = t;
+  trafficStep(dt);
+  if (sim) { simStep(dt); if (view === '2d') map2d.update(); }
+  updateNavmap(); drawDash();
+  if (audio && audio !== 'loading' && mode !== 'drive') { audio.gain.gain.value = 0; loopOn('police', false); loopOn('horn', false); }
+  if (mode === 'drive' && (!sim || sim.race)) {
+    car.clock += dt * GAME_FPS * (sim ? +document.getElementById('simSpeed').value : 1) * (sim && sim.paused ? 0 : 1);
+    while (car.clock >= 1) { car.clock -= 1; playerFrame(); }
+    engineSound();
+    if (!sim) simStatus.textContent = `${P.player[car.phys.idx]} · ${gaugeText()}`;
+    addrEl.textContent = address(car.x, car.z, car.yaw, current === 'city' ? 'street' : 'freeway');
+    pedestrianStep(); driveCamera();
+  } else if (!sim) { if (view === '2d') map2d.update(); else orbit.update(); }
+  if (!(mode === 'drive' && (!sim || sim.race)) && camera.fov !== 55) { camera.fov = 55; camera.updateProjectionMatrix(); playerMesh.visible = false; }
+  sizeLabels();
+  renderer.render(scene, cam);
+  if (mode === 'drive' && carView === 'front' && mirrorsOn && view === '3d') drawMirror();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# VETTE! OBJS "jogger" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 5100_jogger.mtl
+o jogger
+v -100 320 0
+v -80 300 0
+v -60 320 0
+v -80 340 0
+v -100 260 0
+v -120 300 0
+v 40 320 0
+v 20 300 0
+v 0 320 0
+v 20 340 0
+v -60 140 0
+v 60 140 0
+v -40 400 0
+v -40 460 0
+v -60 380 0
+v -60 0 0
+v -60 240 0
+v -20 0 0
+v 0 180 0
+v 100 260 0
+v 20 0 0
+v 60 240 0
+v 60 0 0
+v 60 380 0
+v 40 460 0
+v 40 400 0
+usemtl c02
+f 4 3 2 1
+f 10 7 8 9
+usemtl c04
+f 17 22 12 11
+usemtl c02
+f 25 26 13 14
+usemtl c12
+f 15 24 20 22 17 3
+f 3 5 6 15
+usemtl c02
+f 22 23 21 19
+f 17 16 18 19

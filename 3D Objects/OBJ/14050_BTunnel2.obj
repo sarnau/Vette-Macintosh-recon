@@ -1,0 +1,30 @@
+# VETTE! OBJS "BTunnel2" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 14050_BTunnel2.mtl
+o BTunnel2
+v 0 0 0
+v 0 0 -256
+v 896 -112 -256
+v 896 -112 0
+v -1152 -112 -256
+v -1152 -112 0
+v -1152 0 -256
+v -1152 0 0
+v -896 112 -256
+v -896 112 0
+v 896 -112 1792
+v -896 112 1792
+v 896 0 -256
+v 896 0 0
+usemtl c02
+f 3 5 7 13
+f 4 6 8 14
+usemtl c07
+f 14 8 7 13
+usemtl c11
+f 1 10 9 2
+f 4 11 12 10
+usemtl c02
+f 3 2 13
+f 4 1 14
+usemtl c07
+f 1 14 13 2

@@ -1,0 +1,47 @@
+# VETTE! OBJS "fairmont" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 8200_fairmont.mtl
+o fairmont
+v -64 118 -788
+v 64 118 -788
+v 64 128 -768
+v -64 128 -768
+v -760 -96 768
+v -760 60 -480
+v -760 60 768
+v -760 324 768
+v -760 324 -480
+v 760 324 768
+v 760 324 -480
+v 760 60 -480
+v 760 60 768
+v 760 -96 768
+v 200 324 -480
+v -200 324 -480
+v 200 324 -768
+v -200 324 -768
+v 200 96 -768
+v -200 96 -768
+v 200 60 -480
+v -200 60 -480
+usemtl c10
+f 16 9 6 22
+f 11 15 21 12
+usemtl c12
+f 17 19 21 15
+usemtl c10
+f 18 20 19 17
+usemtl c12
+f 18 16 22 20
+f 8 10 14 5
+usemtl c10
+f 14 13 12
+usemtl c12
+f 11 12 13 10
+f 9 8 7 6
+usemtl c10
+f 6 7 5
+usemtl c15
+f 11 10 8 9
+f 17 15 16 18
+usemtl c06
+f 2 3 4 1

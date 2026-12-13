@@ -1,0 +1,8 @@
+# VETTE! OBJS "Lmbrd3" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 11900_Lmbrd3.mtl
+o Lmbrd3
+v 3340 -420 200
+v 0 0 200
+v 0 0 -6480
+usemtl c11
+f 1 2 3

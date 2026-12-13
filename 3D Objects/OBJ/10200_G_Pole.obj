@@ -1,0 +1,14 @@
+# VETTE! OBJS "G_Pole" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 10200_G_Pole.mtl
+o G_Pole
+v 120 0 0
+v -120 0 0
+v -120 4000 0
+v 120 4000 0
+v 0 4000 -120
+v 0 0 -120
+v 0 0 120
+v 0 4000 120
+usemtl c15
+f 4 3 2 1
+f 8 7 6 5

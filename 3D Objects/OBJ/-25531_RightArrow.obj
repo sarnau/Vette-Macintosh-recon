@@ -1,0 +1,19 @@
+# VETTE! OBJS "RightArrow" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib -25531_RightArrow.mtl
+o RightArrow
+v 0 560 300
+v 0 560 100
+v 0 1180 100
+v 0 980 300
+v 0 1180 300
+v 0 1280 -100
+v 0 1480 -100
+v 0 1680 -400
+v 0 880 -400
+v 0 1680 400
+usemtl c00
+f 5 7 6 4
+f 10 8 9
+f 5 3 2 1
+usemtl c12
+l 5 3

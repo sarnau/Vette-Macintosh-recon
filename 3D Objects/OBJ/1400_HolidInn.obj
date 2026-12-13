@@ -1,0 +1,31 @@
+# VETTE! OBJS "HolidInn" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 1400_HolidInn.mtl
+o HolidInn
+v -3000 0 5000
+v 3000 0 5000
+v -3000 0 -5000
+v 3000 0 -5000
+v -3000 4000 2000
+v -3000 15000 2000
+v -3000 4000 -2000
+v -3000 15000 -2000
+v 3000 4000 2000
+v 3000 4000 -2000
+v 3000 15000 -2000
+v 3000 15000 2000
+usemtl c15
+f 6 8 11 12
+usemtl c00
+f 12 11 10 9
+usemtl c12
+f 11 8 7 10
+usemtl c00
+f 7 8 6 5
+usemtl c12
+f 6 12 9 5
+usemtl c11
+f 4 10 7 3
+f 9 2 1 5
+usemtl c10
+f 2 9 10 4
+f 5 1 3 7

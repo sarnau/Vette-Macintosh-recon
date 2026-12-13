@@ -1,0 +1,17 @@
+# VETTE! OBJS "Tree" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 10600_Tree.mtl
+o Tree
+v 0 260 0
+v -20 0 0
+v -140 320 0
+v -140 400 0
+v -120 460 0
+v 0 500 0
+v 120 460 0
+v 160 400 0
+v 120 280 0
+v 20 0 0
+usemtl c09
+f 1 9 8 7 6 5 4 3
+usemtl c07
+f 6 10 2

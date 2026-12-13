@@ -1,0 +1,32 @@
+# VETTE! OBJS "booth" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 14100_booth.mtl
+o booth
+v 360 1200 800
+v 360 1200 -800
+v 360 0 800
+v 360 600 800
+v 360 600 -800
+v 360 0 -800
+v -360 600 -800
+v -360 600 800
+v -360 1200 800
+v -360 1200 -800
+v -360 0 -800
+v -360 0 800
+v -460 1200 1000
+v -460 1200 -1000
+v 2200 1200 -1000
+v 2200 1200 1000
+usemtl c03
+f 8 4 3 12
+usemtl c20
+f 1 4 8 9
+f 2 5 4 1
+usemtl c03
+f 6 3 4 5
+f 11 7 8 12
+usemtl c20
+f 10 9 8 7
+usemtl c03
+f 10 11 6 2
+f 13 14 15 16

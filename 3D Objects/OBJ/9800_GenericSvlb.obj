@@ -1,0 +1,30 @@
+# VETTE! OBJS "GenericSvlb" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 9800_GenericSvlb.mtl
+o GenericSvlb
+v -240 60 140
+v -240 60 580
+v -240 -100 580
+v -240 -100 -580
+v 240 60 580
+v 240 -100 580
+v 240 60 140
+v 240 -100 -580
+v -240 160 -580
+v -240 160 140
+v 240 160 -580
+v 240 160 140
+usemtl c20
+f 9 11 12 10
+usemtl c18
+f 10 12 7 1
+usemtl c06
+f 8 6 5 7
+f 1 2 3 4
+usemtl c20
+f 2 1 7 5
+usemtl c31
+f 2 5 6 3
+f 11 9 4 8
+usemtl c06
+f 7 12 11 8
+f 9 10 1 4

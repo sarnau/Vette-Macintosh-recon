@@ -1,0 +1,4 @@
+# colour 0: PATN 2 pattern of device colours #ffffff
+newmtl c00
+Kd 1.000 1.000 1.000
+

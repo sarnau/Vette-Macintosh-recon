@@ -1,0 +1,18 @@
+# VETTE! OBJS "lamppost" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 2500_lamppost.mtl
+o lamppost
+v 400 -400 400
+v 0 -400 -400
+v -400 -400 400
+v 0 0 -1200
+v 0 -4000 -1200
+v 0 0 0
+usemtl c08
+f 3 2 6
+f 3 6 1
+f 1 6 2
+usemtl c01
+f 3 1 2
+usemtl c10
+l 4 5
+l 6 4

@@ -1,0 +1,64 @@
+# VETTE! OBJS "Palace" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 600_Palace.mtl
+o Palace
+v -120 0 -60
+v 120 0 -60
+v 600 0 -370
+v 600 0 -630
+v -600 0 -630
+v -600 0 -410
+v 0 460 -200
+v -120 350 -60
+v 120 350 -60
+v -120 350 -340
+v 120 350 -340
+v -120 0 -340
+v 120 0 -340
+v -772 240 300
+v -772 0 300
+v 760 240 300
+v 760 0 300
+v 0 240 650
+v 0 0 650
+v 0 0 300
+v 0 240 300
+v 760 0 -60
+v 760 240 -60
+v -772 0 -60
+v -772 240 -60
+v -772 0 -738
+v 760 0 -738
+v -772 0 780
+v 760 0 780
+usemtl c23
+f 26 27 29 28
+usemtl c02
+f 16 23 22 17
+f 14 15 24 25
+usemtl c17
+f 23 21 20 22
+f 21 25 24 20
+usemtl c11
+f 18 21 23 16
+f 14 25 21 18
+usemtl c17
+f 18 16 17 19
+f 18 19 15 14
+usemtl c07
+f 9 11 13 2
+usemtl c02
+f 11 10 12 13
+usemtl c07
+f 10 8 1 12
+usemtl c02
+f 8 9 2 1
+usemtl c12
+f 7 11 9
+usemtl c10
+f 7 10 11
+usemtl c12
+f 8 10 7
+usemtl c10
+f 8 7 9
+usemtl c25
+f 6 5 4 3 2 1

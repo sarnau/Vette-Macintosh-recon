@@ -1,0 +1,21 @@
+# VETTE! OBJS "Bldg1200" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 13001_Bldg1200.mtl
+o Bldg1200
+v -768 1200 768
+v -768 1200 -768
+v 768 1200 768
+v 768 1200 -768
+v -768 0 768
+v -768 0 -768
+v 768 0 768
+v 768 0 -768
+usemtl c10
+f 1 5 6 2
+usemtl c12
+f 2 6 8 4
+usemtl c10
+f 4 8 7 3
+usemtl c12
+f 1 3 7 5
+usemtl c15
+f 1 2 4 3

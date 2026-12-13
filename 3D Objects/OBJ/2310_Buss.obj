@@ -1,0 +1,32 @@
+# VETTE! OBJS "Buss" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 2310_Buss.mtl
+o Buss
+v 360 320 -1600
+v -360 320 -1600
+v 360 0 -1600
+v -360 0 -1600
+v 360 -320 -1600
+v -360 -320 -1600
+v -360 320 1600
+v -360 0 1600
+v -360 -320 1600
+v 360 0 1600
+v 360 -320 1600
+v 360 320 1600
+usemtl c18
+f 2 4 3 1
+usemtl c29
+f 4 6 5 3
+usemtl c00
+f 7 2 1 12
+usemtl c18
+f 7 12 10 8
+usemtl c04
+f 7 8 4 2
+usemtl c03
+f 8 9 6 4
+f 10 3 5 11
+usemtl c04
+f 12 1 3 10
+usemtl c16
+f 8 10 11 9

@@ -1,0 +1,41 @@
+# VETTE! OBJS "Block4" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 7400_Block4.mtl
+o Block4
+v 760 40 760
+v 760 40 -760
+v 750 60 -750
+v 750 60 750
+v 760 -40 760
+v 760 -40 -760
+v 760 0 -760
+v 760 0 760
+v -760 -40 -760
+v -760 -40 760
+v -750 60 -750
+v -750 60 750
+v -760 40 -760
+v -760 0 -760
+v -760 0 760
+v -760 40 760
+usemtl c09
+f 1 2 7 8
+usemtl c06
+f 4 3 2 1
+usemtl c10
+f 8 7 6 5
+f 15 10 9 14
+usemtl c15
+f 12 16 13 11
+usemtl c09
+f 16 15 14 13
+usemtl c06
+f 14 9 6 7
+usemtl c10
+f 3 11 13 2
+usemtl c06
+f 13 14 7 2
+f 16 1 8 15
+usemtl c10
+f 4 1 16 12
+usemtl c06
+f 15 8 5 10

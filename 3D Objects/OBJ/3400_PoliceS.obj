@@ -1,0 +1,36 @@
+# VETTE! OBJS "PoliceS" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 3400_PoliceS.mtl
+o PoliceS
+v -240 -100 -600
+v 240 -100 -600
+v -240 60 580
+v -240 -100 580
+v -240 60 240
+v 240 60 580
+v 240 140 240
+v 240 60 240
+v -240 140 240
+v 240 140 -600
+v -240 140 -600
+v 240 -100 580
+v -140 200 -100
+v 120 200 -100
+v 140 160 -100
+v -160 160 -100
+usemtl c15
+f 5 3 4 1
+f 12 6 8 2
+usemtl c18
+f 9 7 8 5
+usemtl c15
+f 11 10 7 9
+f 3 5 8 6
+usemtl c11
+f 3 6 12 4
+usemtl c07
+f 11 1 2 10
+usemtl c03
+f 16 15 14 13
+usemtl c15
+f 11 9 5 1
+f 7 10 2 8

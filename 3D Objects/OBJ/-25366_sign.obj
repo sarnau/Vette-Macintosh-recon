@@ -1,0 +1,14 @@
+# VETTE! OBJS "sign" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib -25366_sign.mtl
+o sign
+v 0 0 2560
+v 0 800 2560
+v 0 800 -2560
+v 0 0 -2560
+v 0 -1280 2560
+v 0 -1280 -2560
+usemtl c09
+f 1 2 3 4
+usemtl c15
+l 2 5
+l 3 6

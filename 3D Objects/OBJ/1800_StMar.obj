@@ -1,0 +1,51 @@
+# VETTE! OBJS "StMar" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 1800_StMar.mtl
+o StMar
+v 0 15000 8000
+v 0 2400 8000
+v 0 15000 -8000
+v 0 2400 -8000
+v -8000 15000 0
+v 8000 15000 0
+v -8000 2400 0
+v 8000 2400 0
+v 0 15000 0
+v 8000 2400 -8000
+v 8000 0 -8000
+v -8000 0 -8000
+v -8000 2400 -8000
+v -8000 2400 8000
+v -8000 0 8000
+v 8000 0 8000
+v 8000 2400 8000
+v -15440 0 -14760
+v 15200 0 -14760
+v -15440 0 15600
+v 15200 0 15600
+usemtl c11
+f 9 8 17
+usemtl c10
+f 2 9 17
+f 14 9 2
+usemtl c11
+f 14 7 9
+f 9 7 13
+usemtl c10
+f 9 13 4
+f 9 4 10
+usemtl c11
+f 9 10 8
+usemtl c08
+f 18 19 21 20
+usemtl c10
+f 14 15 12 13
+usemtl c11
+f 13 12 11 10
+f 17 16 15 14
+usemtl c10
+f 17 10 11 16
+usemtl c00
+f 6 9 8
+f 9 4 3
+f 9 7 5
+f 1 9 2

@@ -1,0 +1,9 @@
+# VETTE! OBJS "Wall896" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib -25346_Wall896.mtl
+o Wall896
+v 0 0 448
+v 0 0 -448
+v 0 20 -448
+v 0 20 448
+usemtl c01
+f 1 2 3 4

@@ -1,0 +1,47 @@
+# VETTE! OBJS "Coithill" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 7900_Coithill.mtl
+o Coithill
+v -100 40 -100
+v -100 40 100
+v 100 40 100
+v 100 40 -100
+v -768 0 768
+v -768 0 -768
+v 768 0 768
+v 768 0 -768
+v -40 40 0
+v 40 40 0
+v 40 840 0
+v -40 840 0
+v 20 40 40
+v -20 40 40
+v -20 40 -40
+v 20 40 -40
+v -20 840 40
+v -20 840 -40
+v 20 840 -40
+v 20 840 40
+usemtl c00
+f 19 18 15 16
+usemtl c11
+f 18 12 9 15
+usemtl c00
+f 12 17 14 9
+usemtl c11
+f 11 19 16 10
+usemtl c00
+f 20 11 10 13
+usemtl c11
+f 17 20 13 14
+usemtl c12
+f 1 4 3 2
+usemtl c23
+f 5 6 1 2
+usemtl c09
+f 7 5 2 3
+usemtl c23
+f 8 7 3 4
+usemtl c09
+f 6 8 4 1
+usemtl c15
+f 19 11 20 17 12 18

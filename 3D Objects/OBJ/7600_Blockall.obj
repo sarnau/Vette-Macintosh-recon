@@ -1,0 +1,9 @@
+# VETTE! OBJS "Blockall" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 7600_Blockall.mtl
+o Blockall
+v 0 80 -1024
+v 0 0 -1024
+v 0 0 1024
+v 0 80 1024
+usemtl c01
+f 4 1 2 3

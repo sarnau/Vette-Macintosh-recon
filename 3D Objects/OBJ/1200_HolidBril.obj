@@ -1,0 +1,9 @@
+# VETTE! OBJS "HolidBril" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 1200_HolidBril.mtl
+o HolidBril
+v 3840 4000 0
+v 3840 2000 0
+v -3840 2000 0
+v -3840 4000 0
+usemtl c06
+f 4 3 2 1

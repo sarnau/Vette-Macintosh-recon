@@ -1,0 +1,41 @@
+# VETTE! OBJS "blindman" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 5700_blindman.mtl
+o blindman
+v 100 220 0
+v 80 220 0
+v 80 0 200
+v 80 220 0
+v -40 440 0
+v 40 440 0
+v -40 460 0
+v 40 460 0
+v -40 400 0
+v -40 480 0
+v -80 380 0
+v -60 0 0
+v -60 240 0
+v -20 0 0
+v 0 180 0
+v -80 220 0
+v -100 220 0
+v -60 320 0
+v 60 320 0
+v 20 0 0
+v 60 240 0
+v 60 0 0
+v 80 380 0
+v 40 480 0
+v 40 400 0
+usemtl c16
+f 4 3
+usemtl c15
+f 7 8 6 5
+usemtl c05
+f 24 25 9 10
+usemtl c24
+f 11 23 19 21 13 18
+f 11 18 16 17
+f 23 1 2 19
+usemtl c08
+f 21 22 20 15 13
+f 15 14 12 13

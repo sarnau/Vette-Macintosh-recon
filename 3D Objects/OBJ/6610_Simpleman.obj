@@ -1,0 +1,9 @@
+# VETTE! OBJS "Simpleman" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 6610_Simpleman.mtl
+o Simpleman
+v -120 0 0
+v -120 480 0
+v 120 0 0
+v 120 480 0
+usemtl c15
+f 4 2 1 3

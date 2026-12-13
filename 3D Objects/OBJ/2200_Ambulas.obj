@@ -1,0 +1,27 @@
+# VETTE! OBJS "Ambulas" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 2200_Ambulas.mtl
+o Ambulas
+v -240 240 620
+v 240 240 620
+v 240 -240 620
+v -240 -240 620
+v -160 300 320
+v 160 300 320
+v 180 260 320
+v -180 260 320
+v 240 0 620
+v -240 0 620
+v 240 -240 -620
+v 240 240 -620
+v -240 -240 -620
+v -240 240 -620
+usemtl c03
+f 8 7 6 5
+usemtl c29
+f 10 4 13 14 1
+f 12 11 3 9 2
+usemtl c00
+f 1 14 12 2
+f 14 13 11 12
+usemtl c18
+f 1 2 3 4

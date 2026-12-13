@@ -1,0 +1,21 @@
+# VETTE! OBJS "LombardBldg2" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 13130_LombardBldg2.mtl
+o LombardBldg2
+v -5120 6000 5120
+v -5120 6000 -5120
+v 5120 6000 5120
+v 5120 6000 -5120
+v -5120 560 5120
+v -5120 560 -5120
+v 5120 -560 5120
+v 5120 -560 -5120
+usemtl c02
+f 1 5 6 2
+usemtl c17
+f 2 6 8 4
+usemtl c02
+f 4 8 7 3
+usemtl c17
+f 1 3 7 5
+usemtl c15
+f 1 2 4 3

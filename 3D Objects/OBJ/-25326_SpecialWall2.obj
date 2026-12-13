@@ -1,0 +1,14 @@
+# VETTE! OBJS "SpecialWall2" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib -25326_SpecialWall2.mtl
+o SpecialWall2
+v 896 0 0
+v 128 0 0
+v 128 20 0
+v 896 20 0
+v -384 0 0
+v -896 0 0
+v -896 20 0
+v -384 20 0
+usemtl c01
+f 1 2 3 4
+f 5 6 7 8

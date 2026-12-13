@@ -1,0 +1,31 @@
+# VETTE! OBJS "CableS" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 6700_CableS.mtl
+o CableS
+v -80 320 -360
+v 80 320 -360
+v 80 320 360
+v -80 320 360
+v -240 240 -600
+v 240 240 -600
+v 240 240 600
+v -240 240 600
+v 240 -280 600
+v -240 -280 600
+v -240 -280 -600
+v -80 240 360
+v -80 240 -360
+v 80 240 -360
+v 80 240 360
+v 240 -280 -600
+usemtl c06
+f 4 1 2 3
+f 8 5 6 7
+f 8 7 9 10
+f 5 11 16 6
+f 3 2 14 15
+f 4 12 13 1
+f 4 3 15 12
+f 1 13 14 2
+f 7 6 16 9
+f 8 10 11 5
+f 11 16 9 10

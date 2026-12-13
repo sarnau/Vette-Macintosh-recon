@@ -1,0 +1,27 @@
+# VETTE! OBJS "crossgir" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 5900_crossgir.mtl
+o crossgir
+v -40 340 0
+v 40 340 0
+v 40 400 0
+v -40 400 0
+v 40 320 0
+v -40 320 0
+v -100 200 0
+v -80 180 0
+v -40 260 0
+v -40 200 0
+v -100 60 0
+v -20 60 0
+v -20 0 0
+v 20 0 0
+v 20 60 0
+v 100 60 0
+v 40 200 0
+v 40 260 0
+v 80 180 0
+v 100 200 0
+usemtl c06
+f 4 3 2 1
+usemtl c04
+f 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5

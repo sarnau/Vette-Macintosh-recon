@@ -1,0 +1,50 @@
+# VETTE! OBJS "cablec2" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 6800_cablec2.mtl
+o cablec2
+v 240 200 600
+v 240 200 -600
+v 240 440 -600
+v 240 440 600
+v -240 200 -600
+v -240 200 600
+v -240 440 600
+v -240 440 -600
+v -240 0 600
+v -240 0 0
+v -240 200 0
+v 240 200 0
+v 240 0 0
+v 240 0 600
+v -80 520 -360
+v 80 520 -360
+v 80 520 360
+v -80 520 360
+v -240 0 -600
+v -80 440 360
+v -80 440 -360
+v 80 440 -360
+v 80 440 360
+v 240 0 -600
+usemtl c00
+f 8 7 6 11 5
+f 4 3 2 12 1
+f 3 8 5 2
+usemtl c15
+f 2 5 19 24
+usemtl c12
+f 1 12 13 14
+usemtl c15
+f 1 14 9 6
+usemtl c06
+f 11 10 19 5
+f 13 12 2 24
+f 15 21 22 16
+f 18 17 23 20
+f 18 20 21 15
+f 17 16 22 23
+f 7 8 3 4
+f 18 15 16 17
+usemtl c12
+f 6 9 10 11
+usemtl c00
+f 7 4 1 6

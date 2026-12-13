@@ -1,0 +1,51 @@
+# VETTE! OBJS "juggler" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 5200_juggler.mtl
+o juggler
+v 0 380 0
+v -20 400 0
+v -40 380 0
+v -20 360 0
+v 100 480 0
+v 80 500 0
+v 60 480 0
+v 80 460 0
+v 160 380 0
+v 180 360 0
+v 200 380 0
+v 180 400 0
+v 100 280 0
+v 160 260 0
+v 160 300 0
+v 120 320 0
+v -60 320 0
+v -40 300 0
+v -20 320 0
+v -40 340 0
+v 60 320 0
+v -100 280 0
+v -40 400 0
+v -40 460 0
+v -60 380 0
+v -60 0 0
+v -60 240 0
+v -20 0 0
+v 0 180 0
+v 20 0 0
+v 60 0 0
+v 60 380 0
+v 40 460 0
+v 40 400 0
+usemtl c12
+f 4 3 2 1
+usemtl c22
+f 8 7 6 5
+usemtl c06
+f 12 11 10 9
+usemtl c02
+f 20 19 18 17
+f 33 34 23 24
+usemtl c19
+f 29 28 26 27 22 25 32 21
+f 32 16 13 21
+f 16 15 14 13
+f 31 30 29 21

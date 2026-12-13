@@ -1,0 +1,19 @@
+# VETTE! OBJS "LeftArrow" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib -25532_LeftArrow.mtl
+o LeftArrow
+v 0 580 -300
+v 0 580 -100
+v 0 1200 -100
+v 0 900 400
+v 0 1700 400
+v 0 1700 -400
+v 0 1000 -300
+v 0 1300 100
+v 0 1500 100
+v 0 1200 -300
+usemtl c00
+f 10 1 2 3
+f 6 4 5
+f 10 7 8 9
+usemtl c12
+l 10 7

@@ -1,0 +1,114 @@
+Spectrum HoloByte[tm] presents...
+VETTE![tm] for the Macintosh[tm] -- Version 1.01 -- 5/1/91
+
+The following documentation contains loading instructions and changes to the manual. We recommend printing out this file and referring to it when necessary while you read the manual.
+
+*	Installing VETTE! on a hard drive
+The following are instructions on how to install VETTE! to your hard drive.
+
+Black-and-white version:
+1.	Create a folder called "VETTE!" on your hard drive.
+2.	Copy the files "Start VETTE!" and "VETTE!" from Disk 1 to the "VETTE!" folder.
+3.	Insert Disk 2 and copy the file "VETTE! Data" to the same folder.
+
+Color version:
+1.	Create a folder called "VETTE!" on your hard drive.
+2.	Insert VETTE! Disk 3.
+3.	Double-click the file "Color VETTE! Install" and follow the instructions onscreen to install the color version.
+4.	Insert Disk 2 and copy the file "VETTE! Data" to your "VETTE!" folder.
+
+*	System requirements
+In order for VETTE! to run, you -need- the following:
+
+Black-and-white version:
+1.	System 6.0.2 or later.
+2.	1 megabyte of RAM.
+3.	If you are running the black-and-white version of VETTE! on a color Mac II, the Monitors setting in the Control Panel must be set to "Black & White."
+
+Color version:
+1.	System 6.0.5 or later.
+2.	2 megabytes of RAM.
+3.	32-bit QuickDraw installed in the System Folder
+4.	The Monitors setting in the Control Panel must be set to "16 Colors."
+
+*	Loading VETTE!
+
+Black-and-white version: To run the black-and-white version on a Mac Plus, SE or Classic, double-click "Start VETTE!"  To run the black-and-white version on any other Macintosh model, double-click "VETTE!"
+
+Color version: The color version -must- be installed on a hard drive before running the game. To run the color version, double-click "Color VETTE!"
+
+*	Running the program under MultiFinder
+
+-	The black-and-white version requires at least 800K under MultiFinder.  In addition, the black-and-white version cannot be run under MultiFinder on a Mac Plus, SE or Classic.  Also, on these three Mac models, before starting the game you must turn off the RAM cache, reboot your computer, and then run the game.
+
+-	The color version requires at least 1500K under MultiFinder.
+
+*	VETTE! memory requirements
+Because VETTE! requires a great deal of memory to operate, the following suggestions can be used in order to free up more RAM space. The items below must be done -before- running VETTE!:
+
+-	Turn off or remove all your INITs from your System Folder (or start up your computer with the System Tools or System Startup disk).
+-	If you have a machine with a small amount of RAM (1 MB if running the B&W version, 2 MB if running the color version), restart your computer with Finder instead of MultiFinder. This is done by selecting "Set Startup" from the Special menu on your Desktop and then restarting.
+-	If you are in MultiFinder, quit from all of your applications.
+-	Turn your RAM cache to "Off" (located in the Control Panel under General).
+
+*	Maximizing game speed
+If you follow the tips below, you will increase the program's animation speed. The tips below are listed in order of which ones we suggest you try first:
+
+-	Turn off the rear view mirror by pressing Cmd-6 or F6.
+-	Press "S" to turn the sound off.
+-	Drive from inside the car (Cmd-2 or F2) instead of the helicopter view (Cmd-4 or F4).
+-	For the black-and-white version only, press "V" to turn off the horizon and remove the hand from the steering wheel.
+-	Turn down traffic density by adjusting your Preferences from the Options menu.
+-	For the black-and-white version only, press "W" to change the 3-D objects from solid to wireframes.
+-	Turn off the buildings by pressing "B."
+-	Play the black-and-white version of VETTE! instead of the color version.
+-	If you've changed the default settings in the Preferences dialog box, you should make sure "Outline" is set to off and "Block Size" to "3 x 2."
+
+*	Manual additions and corrections
+
+-	Page 5: "Press Cmd-1 or F1 to get to the inside front view" should be changed to "Press Cmd-2 or F2 to get to the inside front view."
+-	Pages 15 and 24: You can steer your car with either the numeric keypad or with the corresponding letter keys (I-J-L-M). The game will default to the numeric keypad if available. You can press Cmd-N to switch to the numeric keypad or press Cmd-K for the keyboard.
+-	Page 17: Press the Option key when you switch to helicopter view (Cmd-4 or F4) if you wish to reset to the default camera angles.
+-	Page 19: The indicator for transmission damage is just underneath the indicator for engine damage.
+-	Page 20: If you're stopped by the police, you can choose from a list of excuses with the up and down arrow keys or the "+" and "-" keys. Hit "Return" to select the excuse.
+-	Page 20: You will be penalized 5 seconds for each "Speeding" ticket and 10 seconds for each "Reckless driving" and "Hit and run" ticket. A "Vehicular manslaughter" ticket will cost you 30 seconds of penalty time. The penalty time will be automatically added to your race clock as soon as you receive your ticket. (Note: we have removed the "Evading arrest" ticket and changed "Moving violation" to "Hit and run.")
+-	Page 46: For black-and-white only, you can press "W" to turn all the 3-D objects to wireframe mode. Pressing "V" will turn off the horizon and remove the hand from the steering wheel.
+
+*	Using a Gravis MouseStick[tm] with VETTE!
+The following instructions are for use with a Gravis MouseStick.
+
+Installing the VETTE! MouseStick sets:
+First, you need to locate the Set Mover (or Set Maker) program that came on your MouseStick Utilities disk, then proceed as follows:
+
+1.	Double-click the Set Mover (or Set Maker) program, and then click on one of the "Open" buttons in the dialog box.
+2.	Locate the "MouseStick Prefs" file in your System Folder, and then double-click to choose it.
+3.	Insert VETTE! Disk 1, click the other "Open" button, and then double-click on "VETTE! MouseStick Sets."
+4.	From here, highlight the four VETTE! MouseStick sets, and then press the "Copy" button. This will copy the VETTE! MouseStick sets to your MouseStick Prefs file in the System Folder.
+
+NOTE: Newer versions of Gravis' software may require you to copy the four VETTE! MouseStick 
+sets to a file titled "Gravis Prefs" instead of "MouseStick Prefs." Before making the copy, check your MouseStick owner's manual to be sure where you should copy new sets.
+
+Choosing the appropriate MouseStick settings:
+Before you use the MouseStick with VETTE! go to the Control Panel, choose the MouseStick CDEV (or Gravis CDEV) and then select the appropriate settings for your screen size:
+
+-	"Vette! 512*342 Screen" for the standard 9" screen of the Mac Plus, SE and Classic.
+-	"Vette! 512*384 Screen" for the Mac LC's 12" screen.
+-	"Vette! 640*400 Screen" for the Mac Portable.
+-	"Vette! 640*480 Screen" for the Mac 13" RGB monitor.
+
+Driving with the MouseStick:
+To drive with the MouseStick, first go to the Options menu and choose "Joystick" under the Steering hierarchical menu. You will also probably want to adjust your Preferences since they are set for keyboard control. We suggest setting the "Minimum turn" all the way to the left and setting the "Maximum turn" near the center position. Also, you may find it easier to accelerate with the keyboard rather than pushing the joystick forward.
+
+*	Additions to version 1.01
+
+-	Policemen will be less aggressive on both freeways and bridges. This means far fewer tickets for those of you who are repeat offenders.
+-	The police will (finally!) ticket the opponent car if the driver is caught breaking the law.
+-	There is a new option on the File menu: Restart Race (Cmd-A). This will allow you to bypass the selection screens if you want to run a race with exactly the same setup as your last race.
+
+*	Supplemental credits
+
+Additional programming by: Esteban Ahn
+TeachText file/Release notes: Marisa Ong and Robert Giedt
+
+------------------
+VETTE! game, manual, release notes and "Read me first" file © 1989-1991 Sphere, Inc. All rights reserved. VETTE! and Spectrum HoloByte are trademarks of Sphere, Inc. StuffIt is © copyrighted 1988, 1989 and is a trademark of Raymond Lau. All other trademarks are owned by their respective holders.

@@ -1,0 +1,86 @@
+# VETTE! OBJS "JapanTwn" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 8700_JapanTwn.mtl
+o JapanTwn
+v 0 340 -919
+v 0 120 -80
+v 0 60 -80
+v 0 60 60
+v 0 120 60
+v -300 0 524
+v -300 280 60
+v 160 280 60
+v -300 0 60
+v 160 0 60
+v -300 280 524
+v 160 280 524
+v 160 0 524
+v -70 210 -850
+v -40 260 -880
+v -40 260 -960
+v -70 210 -985
+v 70 210 -850
+v 70 210 -985
+v 40 260 -960
+v 40 260 -880
+v -70 110 -850
+v -40 160 -880
+v -40 160 -960
+v -70 110 -985
+v 70 110 -985
+v 40 160 -960
+v 70 110 -850
+v 40 160 -880
+v -40 0 -880
+v -40 0 -960
+v 40 0 -960
+v 40 0 -880
+v -160 0 -80
+v 160 0 -80
+v 160 200 -80
+v -160 200 -80
+v 160 0 -740
+v -160 0 -740
+v -160 200 -740
+v 160 200 -740
+usemtl c09
+f 14 1 18
+usemtl c23
+f 14 17 1
+usemtl c09
+f 1 17 19
+usemtl c23
+f 18 1 19
+usemtl c10
+f 37 40 41 36
+usemtl c23
+f 22 23 29 28
+usemtl c09
+f 25 24 23 22
+usemtl c23
+f 25 26 27 24
+usemtl c09
+f 29 27 26 28
+usemtl c11
+f 15 30 31 16
+usemtl c12
+f 15 21 33 30
+f 20 16 31 32
+usemtl c11
+f 21 20 32 33
+usemtl c12
+f 41 40 39 38
+f 37 36 35 34
+usemtl c11
+f 34 39 40 37
+f 35 36 41 38
+f 12 8 10 13
+usemtl c10
+f 12 11 7 8
+usemtl c12
+f 8 7 9 10
+usemtl c14
+f 5 2 3 4
+usemtl c11
+f 11 6 9 7
+usemtl c12
+f 12 13 6 11

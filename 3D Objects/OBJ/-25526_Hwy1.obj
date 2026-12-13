@@ -1,0 +1,34 @@
+# VETTE! OBJS "Hwy1" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib -25526_Hwy1.mtl
+o Hwy1
+v 0 1440 540
+v 0 1440 940
+v 0 1200 -740
+v 0 1680 -940
+v 0 1480 -740
+v 0 1680 -540
+v 0 1680 -200
+v 0 1200 -80
+v 0 1680 0
+v 0 1200 80
+v 0 1680 200
+v 0 1200 540
+v 0 1680 540
+v 0 1200 940
+v 0 1680 940
+v 0 1040 0
+v 0 560 0
+usemtl c00
+l 4 5
+l 5 3
+l 6 5
+l 8 7
+l 9 8
+l 10 9
+l 11 10
+l 2 1
+l 13 12
+l 15 14
+l 16 17
+usemtl c12
+l 16 17

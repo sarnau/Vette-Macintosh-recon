@@ -1,0 +1,30 @@
+# VETTE! OBJS "Fires1" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 2800_Fires1.mtl
+o Fires1
+v 360 80 1600
+v -360 80 1600
+v -360 280 1520
+v 360 280 1520
+v -300 440 1040
+v 300 440 1040
+v 320 360 1040
+v -320 360 1040
+v -360 -160 1600
+v 360 -160 1600
+v 360 280 -1600
+v -360 280 -1600
+v 360 -160 -1600
+v -360 -160 -1600
+usemtl c03
+f 2 1 10 9
+usemtl c19
+f 2 9 14 12 3
+f 4 11 13 10 1
+usemtl c18
+f 3 4 1 2
+usemtl c03
+f 12 14 13 11
+usemtl c16
+f 3 12 11 4
+usemtl c01
+f 8 7 6 5

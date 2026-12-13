@@ -1,0 +1,29 @@
+# VETTE! OBJS "oldlady" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 6200_oldlady.mtl
+o oldlady
+v -100 0 0
+v -80 180 0
+v -40 200 0
+v 40 200 0
+v -40 400 0
+v 40 400 0
+v 40 340 0
+v -40 340 0
+v -60 320 0
+v -80 0 0
+v -60 180 0
+v -80 200 0
+v -40 280 0
+v 40 280 0
+v 80 200 0
+v 60 180 0
+v 80 0 0
+v 60 320 0
+usemtl c05
+f 5 6 7 8
+usemtl c03
+f 18 14 4 17 10 3 13 9
+f 18 15 16 14
+f 13 11 12 9
+usemtl c16
+f 2 1

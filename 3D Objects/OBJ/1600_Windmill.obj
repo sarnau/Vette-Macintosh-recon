@@ -1,0 +1,40 @@
+# VETTE! OBJS "Windmill" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 1600_Windmill.mtl
+o Windmill
+v -1800 1800 1500
+v -300 700 1500
+v -1800 -400 1500
+v -1100 -1100 1500
+v 0 400 1500
+v 1100 -1000 1500
+v 1800 -300 1500
+v 300 700 1500
+v 1800 1800 1500
+v 1100 2500 1500
+v 0 1000 1500
+v -1100 2500 1500
+v -900 -2000 -1000
+v 1000 -2000 -1000
+v 1000 -2000 1000
+v -900 -2000 1000
+v -300 2000 -300
+v 300 2000 -300
+v 300 2000 1000
+v -300 2000 1000
+usemtl c07
+f 19 18 14 15
+usemtl c02
+f 17 13 14 18
+usemtl c07
+f 16 13 17 20
+usemtl c02
+f 20 19 15 16
+usemtl c00
+f 20 17 18 19
+usemtl c14
+f 11 8 5 2
+usemtl c11
+f 10 9 8 11
+f 8 7 6 5
+f 5 4 3 2
+f 2 1 12 11

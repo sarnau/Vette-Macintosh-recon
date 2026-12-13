@@ -1,0 +1,20 @@
+# VETTE! OBJS "OPseg2" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 12010_OPseg2.mtl
+o OPseg2
+v -128 192 -256
+v -128 192 256
+v -128 182 256
+v -128 182 -256
+v 128 192 256
+v 128 192 -256
+v 128 182 -256
+v 128 182 256
+v 128 202 -256
+v -128 202 -256
+v -128 202 256
+v 128 202 256
+usemtl c00
+f 2 1 6 5
+usemtl c15
+f 12 9 6 7 8 5
+f 10 11 2 3 4 1

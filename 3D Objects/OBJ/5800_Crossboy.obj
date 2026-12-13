@@ -1,0 +1,28 @@
+# VETTE! OBJS "Crossboy" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 5800_Crossboy.mtl
+o Crossboy
+v 40 0 0
+v 20 0 0
+v 0 140 0
+v -20 0 0
+v -40 0 0
+v 100 200 0
+v 80 180 0
+v 40 260 0
+v 40 200 0
+v -40 200 0
+v -40 260 0
+v -80 180 0
+v -100 200 0
+v -40 320 0
+v 40 320 0
+v 40 400 0
+v 40 340 0
+v -40 340 0
+v -40 400 0
+usemtl c01
+f 10 5 4 3 2 1 9
+usemtl c05
+f 15 14 13 12 11 10 9 8 7 6
+usemtl c06
+f 19 18 17 16

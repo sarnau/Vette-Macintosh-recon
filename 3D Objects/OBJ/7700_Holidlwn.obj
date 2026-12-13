@@ -1,0 +1,9 @@
+# VETTE! OBJS "Holidlwn" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 7700_Holidlwn.mtl
+o Holidlwn
+v -7500 0 -10000
+v -7500 0 10000
+v 7500 0 10000
+v 7500 0 -10000
+usemtl c09
+f 4 3 2 1

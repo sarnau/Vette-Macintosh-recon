@@ -1,0 +1,33 @@
+# VETTE! OBJS "nun" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 5400_nun.mtl
+o nun
+v -40 440 0
+v 40 440 0
+v 20 380 0
+v -20 380 0
+v -80 380 0
+v -40 480 0
+v -80 0 0
+v -40 240 0
+v 0 500 0
+v -100 220 0
+v -120 240 0
+v -60 320 0
+v 60 320 0
+v 120 240 0
+v 100 220 0
+v 40 240 0
+v 80 0 0
+v 80 380 0
+v 40 480 0
+usemtl c15
+f 8 16 17 7
+usemtl c00
+f 9 19 18 5 6
+usemtl c05
+f 1 2 3 4
+usemtl c15
+f 11 5 12 10
+f 5 18 13 12
+f 18 14 15 13
+f 12 13 16 8

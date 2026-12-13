@@ -1,0 +1,16 @@
+# colour 6: PATN 2 pattern of device colours #0014d1
+newmtl c06
+Kd 0.000 0.078 0.820
+
+# colour 18: PATN 2 pattern of device colours #ffffff + #78b5ff
+newmtl c18
+Kd 0.737 0.855 1.000
+
+# colour 20: PATN 2 pattern of device colours #78b5ff + #0014d1
+newmtl c20
+Kd 0.235 0.392 0.910
+
+# colour 31: PATN 2 pattern of device colours #0014d1 + #000000
+newmtl c31
+Kd 0.000 0.039 0.408
+

@@ -1,0 +1,64 @@
+# VETTE! OBJS "CityHall" (game units; game is left-handed x right/y down/z forward, exported as x, -y, -z)
+mtllib 9970_CityHall.mtl
+o CityHall
+v 425 300 200
+v 425 300 -200
+v 200 375 0
+v 425 375 0
+v 200 300 -200
+v 200 300 200
+v -200 300 -200
+v -200 300 200
+v 200 750 200
+v -200 750 200
+v 200 750 -200
+v -200 750 -200
+v 0 875 0
+v 425 0 625
+v -425 0 625
+v -425 300 625
+v 425 300 625
+v 425 0 -625
+v 425 0 625
+v 425 300 625
+v 425 300 -625
+v -425 0 -625
+v -425 0 625
+v -425 300 625
+v -425 300 -625
+v -831 0 831
+v 831 0 831
+v 831 0 -831
+v -831 0 -831
+usemtl c00
+f 4 2 1
+usemtl c10
+f 3 5 2 4
+usemtl c12
+f 1 6 3 4
+usemtl c00
+f 11 12 7 5
+usemtl c11
+f 11 5 6 9
+usemtl c00
+f 10 9 6 8
+usemtl c11
+f 10 8 7 12
+usemtl c00
+f 13 11 9
+usemtl c11
+f 10 13 9
+usemtl c00
+f 13 10 12
+usemtl c11
+f 13 12 11
+usemtl c14
+f 21 17 16 25
+usemtl c11
+f 17 14 15 16
+f 21 25 22 18
+usemtl c00
+f 21 18 19 20
+f 25 24 23 22
+usemtl c12
+f 29 28 27 26
